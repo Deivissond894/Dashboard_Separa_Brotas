@@ -6,6 +6,12 @@
       "description": "Logo Oficial Refrigera Brasil",
       "imageUrl": "https://picsum.photos/seed/refrigera/400/120",
       "imageHint": "refrigeration logo"
+    },
+    {
+      "id": "refrigera-icon",
+      "description": "Ícone Refrigera Brasil",
+      "imageUrl": "/icon.png",
+      "imageHint": "refrigeration icon"
     }
   ]
 }
