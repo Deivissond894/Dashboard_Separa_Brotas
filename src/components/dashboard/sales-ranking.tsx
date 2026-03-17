@@ -46,7 +46,12 @@ export function SalesRanking() {
                     isSecond ? "w-14 h-14 sm:w-20 sm:h-20 border-secondary" : 
                     "w-12 h-12 sm:w-16 sm:h-16 border-accent"
                   )}>
-                    <AvatarFallback className="bg-white/10 text-white text-lg font-black">
+                    <AvatarFallback className={cn(
+                      "bg-white/10 text-white font-black",
+                      isFirst ? "text-3xl sm:text-5xl" : 
+                      isSecond ? "text-xl sm:text-3xl" : 
+                      "text-lg sm:text-2xl"
+                    )}>
                       {seller.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -104,7 +109,7 @@ export function SalesRanking() {
                     <td className="px-4 sm:px-6 py-3.5">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8 sm:h-9 sm:w-9 border border-white/10 group-hover:border-primary/50 transition-colors">
-                          <AvatarFallback className="bg-white/10 text-white text-xs font-bold">
+                          <AvatarFallback className="bg-white/10 text-white text-sm sm:text-base font-black">
                             {seller.name.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
