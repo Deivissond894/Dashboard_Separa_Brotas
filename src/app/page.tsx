@@ -1,7 +1,5 @@
 "use client"
 
-import { DashboardSidebar } from "@/components/layout/sidebar"
-import { DashboardHeader } from "@/components/layout/header"
 import { KPICard } from "@/components/dashboard/kpi-card"
 import { QuarterlyChart } from "@/components/dashboard/quarterly-chart"
 import { PipelineFunnel } from "@/components/dashboard/pipeline-funnel"
@@ -16,12 +14,8 @@ import {
 
 export default function DashboardPage() {
   return (
-    <div className="flex min-h-screen bg-background">
-      <DashboardSidebar />
-      
-      <main className="flex-1 lg:ml-64 flex flex-col">
-        <DashboardHeader />
-        
+    <div className="flex min-h-screen bg-background w-full">
+      <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
           {/* Welcome Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
