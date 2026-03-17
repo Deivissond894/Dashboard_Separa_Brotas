@@ -57,6 +57,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
               } 
+              subtitle="Pedidos que foram encontrados após ter indicado como não encontrado"
               icon={<Search className="w-5 h-5" />}
             />
             <KPICard 
