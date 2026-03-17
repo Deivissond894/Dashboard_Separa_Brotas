@@ -6,6 +6,7 @@ import { QuarterlyChart } from "@/components/dashboard/quarterly-chart"
 import { PipelineFunnel } from "@/components/dashboard/pipeline-funnel"
 import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
+import { PlaceHolderImages } from "@/lib/placeholder-images"
 import Image from "next/image"
 import { 
   Briefcase, 
@@ -16,22 +17,26 @@ import {
 } from "lucide-react"
 
 export default function DashboardPage() {
+  const logo = PlaceHolderImages.find(img => img.id === "refrigera-logo");
+
   return (
     <div className="flex min-h-screen bg-background w-full text-foreground">
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
           {/* Logo Section */}
-          <div className="flex justify-center py-4">
-            <div className="relative h-24 w-full max-w-[400px]">
-              <Image 
-                src="https://picsum.photos/seed/refrigera/400/120" 
-                alt="Refrigera Brasil Logo" 
-                fill
-                className="object-contain"
-                data-ai-hint="refrigeration logo"
-              />
+          {logo && (
+            <div className="flex justify-center py-4">
+              <div className="relative h-24 w-full max-w-[400px]">
+                <Image 
+                  src={logo.imageUrl} 
+                  alt={logo.description} 
+                  fill
+                  className="object-contain"
+                  data-ai-hint={logo.imageHint}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* KPI Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
