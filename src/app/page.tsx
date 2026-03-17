@@ -107,10 +107,10 @@ export default function DashboardPage() {
                   </thead>
                   <tbody className="divide-y divide-border">
                     {[
-                      { id: "#8923", operator: "Carla Ferreira", datetime: "22/05/2024 14:30", status: "Em Separação" },
-                      { id: "#8924", operator: "Alex Morgan", datetime: "22/05/2024 14:45", status: "Concluído" },
-                      { id: "#8925", operator: "Gustavo Gomes", datetime: "22/05/2024 15:00", status: "Pendente" },
-                      { id: "#8926", operator: "Felipe Gonçalves", datetime: "22/05/2024 15:15", status: "Em Rota" },
+                      { id: "#8923", operator: "JEAN", datetime: "22/05/2024 14:30", status: "Em Separação" },
+                      { id: "#8924", operator: "ANDERSON", datetime: "22/05/2024 14:45", status: "Concluído" },
+                      { id: "#8925", operator: "FERNANDO", datetime: "22/05/2024 15:00", status: "Pendente" },
+                      { id: "#8926", operator: "VINICIUS", datetime: "22/05/2024 15:15", status: "Em Rota" },
                     ].map((order, idx) => (
                       <tr key={idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
                         <td className="py-4 font-bold text-sm text-primary">{order.id}</td>

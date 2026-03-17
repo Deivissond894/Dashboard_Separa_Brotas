@@ -6,13 +6,13 @@ import { Trophy, Medal, Award } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const sellers = [
-  { rank: 1, name: "Carla Ferreira", value: "32 min" },
-  { rank: 2, name: "Alex Morgan", value: "35 min" },
-  { rank: 3, name: "Gustavo Gomes", value: "38 min" },
-  { rank: 4, name: "Felipe Gonçalves", value: "41 min" },
-  { rank: 5, name: "Leonardo Cardoso", value: "44 min" },
-  { rank: 6, name: "Isabella Sousa", value: "47 min" },
-  { rank: 7, name: "Kaua Araujo", value: "50 min" },
+  { rank: 1, name: "JEAN", value: "32 min" },
+  { rank: 2, name: "ANDERSON", value: "35 min" },
+  { rank: 3, name: "FERNANDO", value: "38 min" },
+  { rank: 4, name: "VINICIUS", value: "41 min" },
+  { rank: 5, name: "KAYO", value: "44 min" },
+  { rank: 6, name: "LAILSON", value: "47 min" },
+  { rank: 7, name: "CRISTOVÃO", value: "50 min" },
 ]
 
 export function SalesRanking() {
@@ -27,7 +27,7 @@ export function SalesRanking() {
   return (
     <Card className="bg-card/30 backdrop-blur-md border-white/5 shadow-2xl h-full flex flex-col">
       <CardHeader>
-        <CardTitle className="text-xl font-bold uppercase tracking-tight">Desempenho Por Operador</CardTitle>
+        <CardTitle className="text-xl font-bold uppercase tracking-tight text-white">Desempenho Por Operador</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-8">
         {/* Pódio Section */}
@@ -48,9 +48,9 @@ export function SalesRanking() {
                   )}>
                     <AvatarFallback className={cn(
                       "bg-white/10 text-white font-black",
-                      isFirst ? "text-3xl sm:text-5xl" : 
-                      isSecond ? "text-xl sm:text-3xl" : 
-                      "text-lg sm:text-2xl"
+                      isFirst ? "text-4xl sm:text-6xl" : 
+                      isSecond ? "text-2xl sm:text-4xl" : 
+                      "text-xl sm:text-3xl"
                     )}>
                       {seller.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
@@ -108,8 +108,8 @@ export function SalesRanking() {
                     <td className="px-4 sm:px-6 py-3.5 text-sm font-bold text-muted-foreground/60 group-hover:text-white">#{seller.rank}</td>
                     <td className="px-4 sm:px-6 py-3.5">
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8 sm:h-9 sm:w-9 border border-white/10 group-hover:border-primary/50 transition-colors">
-                          <AvatarFallback className="bg-white/10 text-white text-sm sm:text-base font-black">
+                        <Avatar className="h-10 w-10 border border-white/10 group-hover:border-primary/50 transition-colors">
+                          <AvatarFallback className="bg-white/10 text-white text-xl font-black">
                             {seller.name.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>

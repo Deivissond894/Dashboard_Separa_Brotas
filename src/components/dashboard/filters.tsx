@@ -103,9 +103,16 @@ export function DashboardFilters() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os Operadores</SelectItem>
-                <SelectItem value="carla">Carla Ferreira</SelectItem>
-                <SelectItem value="alex">Alex Morgan</SelectItem>
-                <SelectItem value="gustavo">Gustavo Gomes</SelectItem>
+                <SelectItem value="jean">JEAN</SelectItem>
+                <SelectItem value="anderson">ANDERSON</SelectItem>
+                <SelectItem value="fernando">FERNANDO</SelectItem>
+                <SelectItem value="vinicius">VINICIUS</SelectItem>
+                <SelectItem value="kayo">KAYO</SelectItem>
+                <SelectItem value="lailson">LAILSON</SelectItem>
+                <SelectItem value="cristovao">CRISTOVÃO</SelectItem>
+                <SelectItem value="amilton">AMILTON</SelectItem>
+                <SelectItem value="henrique">HENRIQUE</SelectItem>
+                <SelectItem value="lilian">LILIAN</SelectItem>
               </SelectContent>
             </Select>
           </div>
