@@ -1,3 +1,4 @@
+
 "use client"
 
 import { KPICard } from "@/components/dashboard/kpi-card"
@@ -5,6 +6,7 @@ import { QuarterlyChart } from "@/components/dashboard/quarterly-chart"
 import { PipelineFunnel } from "@/components/dashboard/pipeline-funnel"
 import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
+import Image from "next/image"
 import { 
   Briefcase, 
   Unlock, 
@@ -18,6 +20,19 @@ export default function DashboardPage() {
     <div className="flex min-h-screen bg-background w-full text-foreground">
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
+          {/* Logo Section */}
+          <div className="flex justify-center py-4">
+            <div className="relative h-24 w-full max-w-[400px]">
+              <Image 
+                src="https://picsum.photos/seed/refrigera/400/120" 
+                alt="Refrigera Brasil Logo" 
+                fill
+                className="object-contain"
+                data-ai-hint="refrigeration logo"
+              />
+            </div>
+          </div>
+
           {/* KPI Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
             <KPICard 

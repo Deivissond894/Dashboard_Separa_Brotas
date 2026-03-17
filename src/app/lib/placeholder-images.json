@@ -1,0 +1,11 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "refrigera-logo",
+      "description": "Logo Refrigera Brasil",
+      "imageUrl": "https://picsum.photos/seed/refrigera/400/120",
+      "imageHint": "refrigeration logo"
+    }
+  ]
+}
