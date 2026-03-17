@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,6 +15,20 @@ import {
 import { Filter, Calendar as CalendarIcon, Search, Eraser } from "lucide-react"
 
 export function DashboardFilters() {
+  const [startDate, setStartDate] = useState("")
+  const [endDate, setEndDate] = useState("")
+  const [orderNumber, setOrderNumber] = useState("")
+  const [operator, setOperator] = useState("all")
+  const [status, setStatus] = useState("all")
+
+  const handleClear = () => {
+    setStartDate("")
+    setEndDate("")
+    setOrderNumber("")
+    setOperator("all")
+    setStatus("all")
+  }
+
   return (
     <Card className="bg-card/40 backdrop-blur-md border-white/5 shadow-2xl">
       <CardContent className="p-6">
@@ -23,7 +38,12 @@ export function DashboardFilters() {
             <h2 className="text-sm font-bold uppercase tracking-widest">Filtros de Pesquisa</h2>
           </div>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-white">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-white"
+              onClick={handleClear}
+            >
               <Eraser className="w-3 h-3 mr-1" />
               Limpar
             </Button>
@@ -40,11 +60,21 @@ export function DashboardFilters() {
             <Label className="text-[10px] uppercase font-bold text-muted-foreground">Período de Entrega</Label>
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Input type="date" className="bg-white/5 border-white/10 text-xs h-9 pl-8" />
+                <Input 
+                  type="date" 
+                  className="bg-white/5 border-white/10 text-xs h-9 pl-8" 
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
                 <CalendarIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               </div>
               <div className="relative flex-1">
-                <Input type="date" className="bg-white/5 border-white/10 text-xs h-9 pl-8" />
+                <Input 
+                  type="date" 
+                  className="bg-white/5 border-white/10 text-xs h-9 pl-8" 
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                />
                 <CalendarIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               </div>
             </div>
@@ -54,7 +84,12 @@ export function DashboardFilters() {
           <div className="space-y-2">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground">Número do Pedido</Label>
             <div className="relative">
-              <Input placeholder="Ex: #8923" className="bg-white/5 border-white/10 text-xs h-9 pl-9" />
+              <Input 
+                placeholder="Ex: #8923" 
+                className="bg-white/5 border-white/10 text-xs h-9 pl-9" 
+                value={orderNumber}
+                onChange={(e) => setOrderNumber(e.target.value)}
+              />
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             </div>
           </div>
@@ -62,7 +97,7 @@ export function DashboardFilters() {
           {/* Operador */}
           <div className="space-y-2">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground">Operador / Vendedor</Label>
-            <Select>
+            <Select value={operator} onValueChange={setOperator}>
               <SelectTrigger className="bg-white/5 border-white/10 text-xs h-9">
                 <SelectValue placeholder="Selecionar todos" />
               </SelectTrigger>
@@ -78,7 +113,7 @@ export function DashboardFilters() {
           {/* Status */}
           <div className="space-y-2">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground">Status do Processo</Label>
-            <Select>
+            <Select value={status} onValueChange={setStatus}>
               <SelectTrigger className="bg-white/5 border-white/10 text-xs h-9 text-primary font-bold">
                 <SelectValue placeholder="Todos os Status" />
               </SelectTrigger>
