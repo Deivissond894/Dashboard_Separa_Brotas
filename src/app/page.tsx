@@ -10,7 +10,6 @@ import {
   Unlock, 
   Clock, 
   Search, 
-  CheckCircle2,
   XCircle,
   CheckCircle
 } from "lucide-react"
@@ -21,7 +20,7 @@ export default function DashboardPage() {
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
           {/* KPI Row */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <KPICard 
               title="Total de pedidos" 
               value={kpiData.deals.total} 
@@ -59,13 +58,6 @@ export default function DashboardPage() {
               } 
               subtitle="Pedidos que foram encontrados após ter indicado como não encontrado"
               icon={<Search className="w-5 h-5" />}
-            />
-            <KPICard 
-              title="Taxa de Conversão" 
-              value={`${kpiData.winRate.percentage}%`} 
-              trend={kpiData.winRate.trend}
-              subtitle="Eficiência"
-              icon={<CheckCircle2 className="w-5 h-5" />}
             />
           </div>
 
