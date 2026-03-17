@@ -10,7 +10,9 @@ import {
   Unlock, 
   Clock, 
   Search, 
-  CheckCircle2
+  CheckCircle2,
+  XCircle,
+  CheckCircle
 } from "lucide-react"
 
 export default function DashboardPage() {
@@ -41,9 +43,21 @@ export default function DashboardPage() {
               icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
-              title="Pedidos não encontrados VS Encontrados" 
-              value="122 / 2" 
-              subtitle="Acurácia de busca"
+              title="Acurácia de Busca" 
+              value={
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1">
+                    <XCircle className="w-4 h-4 text-destructive" />
+                    <span className="text-destructive">122</span>
+                  </div>
+                  <span className="text-muted-foreground font-light">/</span>
+                  <div className="flex items-center gap-1">
+                    <CheckCircle className="w-4 h-4 text-secondary" />
+                    <span className="text-secondary">2</span>
+                  </div>
+                </div>
+              } 
+              subtitle="Não enc. vs Enc."
               icon={<Search className="w-5 h-5" />}
             />
             <KPICard 

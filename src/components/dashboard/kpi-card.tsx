@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 interface KPICardProps {
   title: string
-  value: string | number
+  value: React.ReactNode
   trend?: number
   subtitle?: string
   icon?: React.ReactNode
@@ -25,7 +25,9 @@ export function KPICard({ title, value, trend, subtitle, icon }: KPICardProps) {
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <h3 className="text-3xl font-bold tracking-tight">{value}</h3>
+          <div className="text-3xl font-bold tracking-tight">
+            {value}
+          </div>
           <div className="flex items-center gap-2 mt-2">
             {trend !== undefined && (
               <div className={cn(
