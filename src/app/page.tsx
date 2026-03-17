@@ -11,8 +11,7 @@ import {
   Unlock, 
   DollarSign, 
   BarChart, 
-  CheckCircle2, 
-  ArrowUpRight 
+  CheckCircle2
 } from "lucide-react"
 
 export default function DashboardPage() {
@@ -30,10 +29,6 @@ export default function DashboardPage() {
               <h1 className="text-3xl font-bold tracking-tight">Overview Metrics</h1>
               <p className="text-muted-foreground mt-1">Real-time performance summary from your database.</p>
             </div>
-            <button className="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all active:scale-95">
-              Export Report
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
           </div>
 
           {/* KPI Row */}

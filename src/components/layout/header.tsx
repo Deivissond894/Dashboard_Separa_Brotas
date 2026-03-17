@@ -1,23 +1,12 @@
 "use client"
 
-import { Bell, Search, User, ChevronDown } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { Bell, User, ChevronDown } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 
 export function DashboardHeader() {
   return (
-    <header className="h-20 border-b border-white/5 flex items-center justify-between px-8 bg-background/50 backdrop-blur-md sticky top-0 z-40">
-      <div className="flex items-center gap-4 flex-1 max-w-xl">
-        <div className="relative w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input 
-            placeholder="Search deals, people, or reports..." 
-            className="pl-10 bg-white/5 border-none rounded-xl focus-visible:ring-primary/50 transition-all duration-200"
-          />
-        </div>
-      </div>
-
+    <header className="h-20 border-b border-white/5 flex items-center justify-end px-8 bg-background/50 backdrop-blur-md sticky top-0 z-40">
       <div className="flex items-center gap-6">
         <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary transition-colors">
           <Bell className="w-5 h-5" />
