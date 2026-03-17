@@ -96,7 +96,7 @@ export function DashboardFilters() {
 
           {/* Operador - 3 colunas */}
           <div className="space-y-2 lg:col-span-3">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Operador / Vendedor</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Operador</Label>
             <Select value={operator} onValueChange={setOperator}>
               <SelectTrigger className="bg-white/5 border-white/10 text-xs h-10">
                 <SelectValue placeholder="Selecionar todos" />
