@@ -1,4 +1,3 @@
-
 "use client"
 
 import { KPICard } from "@/components/dashboard/kpi-card"
@@ -29,7 +28,7 @@ export default function DashboardPage() {
               icon={<Briefcase className="w-5 h-5" />}
             />
             <KPICard 
-              title="Pedidos Abertos" 
+              title="PEDIDOS ATIVOS" 
               value={kpiData.deals.open} 
               subtitle="Ativos no momento"
               icon={<Unlock className="w-5 h-5" />}
