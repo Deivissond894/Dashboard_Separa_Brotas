@@ -73,7 +73,7 @@ export default function DashboardPage() {
                 <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Pedidos</h3>
                 <p className="text-xs font-bold text-primary uppercase tracking-widest cursor-pointer hover:underline">Ver Relatórios Completos</p>
               </div>
-              <div className="overflow-x-auto relative z-10">
+              <div className="relative z-10">
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-border text-muted-foreground text-[10px] uppercase tracking-wider">

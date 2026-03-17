@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -87,7 +88,7 @@ export function SalesRanking() {
 
         {/* Tabela Section */}
         <div className="lg:col-span-7 flex flex-col">
-          <div className="rounded-xl overflow-hidden border border-white/10 bg-white/5 backdrop-blur-sm flex-1">
+          <div className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm flex-1">
             <table className="w-full text-left border-collapse">
               <thead className="bg-white/5 text-[10px] sm:text-xs uppercase font-bold tracking-widest text-muted-foreground">
                 <tr>
