@@ -22,14 +22,14 @@ export default function DashboardPage() {
           {/* KPI Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
             <KPICard 
-              title="Total de Negócios" 
+              title="Total de pedidos" 
               value={kpiData.deals.total} 
               trend={kpiData.deals.trend}
               subtitle="vs mês anterior"
               icon={<Briefcase className="w-5 h-5" />}
             />
             <KPICard 
-              title="Negócios Abertos" 
+              title="Pedidos Abertos" 
               value={kpiData.deals.open} 
               subtitle="Ativos no momento"
               icon={<Unlock className="w-5 h-5" />}
@@ -69,7 +69,7 @@ export default function DashboardPage() {
           {/* Recent Deals Section */}
           <Card className="p-6 shadow-xl border-border">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Negócios</h3>
+              <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Pedidos</h3>
               <p className="text-xs font-bold text-primary uppercase tracking-widest cursor-pointer hover:underline">Ver Relatórios Completos</p>
             </div>
             <div className="overflow-x-auto relative z-10">
