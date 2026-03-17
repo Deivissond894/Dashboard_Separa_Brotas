@@ -57,7 +57,6 @@ export default function DashboardPage() {
                   </div>
                 </div>
               } 
-              subtitle="Não enc. vs Enc."
               icon={<Search className="w-5 h-5" />}
             />
             <KPICard 
