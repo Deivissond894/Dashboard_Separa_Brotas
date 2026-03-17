@@ -43,7 +43,7 @@ export default function DashboardPage() {
               icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
-              title="Acurácia de Busca" 
+              title="Pedidos Não Encontrados VS Encontrados" 
               value={
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1">
