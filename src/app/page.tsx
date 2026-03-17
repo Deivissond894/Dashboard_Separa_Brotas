@@ -67,39 +67,41 @@ export default function DashboardPage() {
           </div>
 
           {/* Recent Orders Section */}
-          <Card className="p-6 shadow-xl border-border">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Pedidos</h3>
-              <p className="text-xs font-bold text-primary uppercase tracking-widest cursor-pointer hover:underline">Ver Relatórios Completos</p>
-            </div>
-            <div className="overflow-x-auto relative z-10">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-border text-muted-foreground text-[10px] uppercase tracking-wider">
-                    <th className="pb-4 font-semibold">PEDIDOS</th>
-                    <th className="pb-4 font-semibold">OPERADORES</th>
-                    <th className="pb-4 font-semibold">DATA E HORA</th>
-                    <th className="pb-4 font-semibold text-right">STATUS</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {[
-                    { id: "#8923", operator: "Carla Ferreira", datetime: "22/05/2024 14:30", status: "Em Separação" },
-                    { id: "#8924", operator: "Alex Morgan", datetime: "22/05/2024 14:45", status: "Concluído" },
-                    { id: "#8925", operator: "Gustavo Gomes", datetime: "22/05/2024 15:00", status: "Pendente" },
-                    { id: "#8926", operator: "Felipe Gonçalves", datetime: "22/05/2024 15:15", status: "Em Rota" },
-                  ].map((order, idx) => (
-                    <tr key={idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
-                      <td className="py-4 font-bold text-sm text-primary">{order.id}</td>
-                      <td className="py-4 text-sm font-medium text-white">{order.operator}</td>
-                      <td className="py-4 text-sm text-muted-foreground">{order.datetime}</td>
-                      <td className="py-4 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                        {order.status}
-                      </td>
+          <Card className="shadow-xl border border-white/10">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Pedidos</h3>
+                <p className="text-xs font-bold text-primary uppercase tracking-widest cursor-pointer hover:underline">Ver Relatórios Completos</p>
+              </div>
+              <div className="overflow-x-auto relative z-10">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="border-b border-border text-muted-foreground text-[10px] uppercase tracking-wider">
+                      <th className="pb-4 font-semibold">PEDIDOS</th>
+                      <th className="pb-4 font-semibold">OPERADORES</th>
+                      <th className="pb-4 font-semibold">DATA E HORA</th>
+                      <th className="pb-4 font-semibold text-right">STATUS</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {[
+                      { id: "#8923", operator: "Carla Ferreira", datetime: "22/05/2024 14:30", status: "Em Separação" },
+                      { id: "#8924", operator: "Alex Morgan", datetime: "22/05/2024 14:45", status: "Concluído" },
+                      { id: "#8925", operator: "Gustavo Gomes", datetime: "22/05/2024 15:00", status: "Pendente" },
+                      { id: "#8926", operator: "Felipe Gonçalves", datetime: "22/05/2024 15:15", status: "Em Rota" },
+                    ].map((order, idx) => (
+                      <tr key={idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
+                        <td className="py-4 font-bold text-sm text-primary">{order.id}</td>
+                        <td className="py-4 text-sm font-medium text-white">{order.operator}</td>
+                        <td className="py-4 text-sm text-muted-foreground">{order.datetime}</td>
+                        <td className="py-4 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {order.status}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </Card>
         </div>
