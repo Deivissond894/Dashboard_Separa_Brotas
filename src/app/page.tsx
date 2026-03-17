@@ -1,3 +1,4 @@
+
 "use client"
 
 import { KPICard } from "@/components/dashboard/kpi-card"
@@ -9,8 +10,7 @@ import {
   Unlock, 
   DollarSign, 
   BarChart, 
-  CheckCircle2,
-  Snowflake
+  CheckCircle2
 } from "lucide-react"
 
 export default function DashboardPage() {
@@ -18,19 +18,6 @@ export default function DashboardPage() {
     <div className="flex min-h-screen bg-background w-full text-foreground">
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
-          {/* Welcome Header with Brand Colors */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/50 pb-6">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/20">
-                <Snowflake className="w-8 h-8" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold tracking-tight text-white">Overview Metrics</h1>
-                <p className="text-muted-foreground mt-1">Real-time performance summary for the cooling systems division.</p>
-              </div>
-            </div>
-          </div>
-
           {/* KPI Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
             <KPICard 
