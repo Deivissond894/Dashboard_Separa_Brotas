@@ -9,7 +9,7 @@ import {
   Briefcase, 
   Unlock, 
   Clock, 
-  BarChart, 
+  Search, 
   CheckCircle2
 } from "lucide-react"
 
@@ -41,10 +41,10 @@ export default function DashboardPage() {
               icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
-              title="Expectativa" 
-              value={`R$ ${(kpiData.revenue.expected / 1000000).toFixed(2)}M`} 
-              subtitle="Projeção total"
-              icon={<BarChart className="w-5 h-5" />}
+              title="Pedidos não encontrados VS Encontrados" 
+              value="122 / 2" 
+              subtitle="Acurácia de busca"
+              icon={<Search className="w-5 h-5" />}
             />
             <KPICard 
               title="Taxa de Conversão" 
