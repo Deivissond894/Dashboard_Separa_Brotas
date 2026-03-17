@@ -27,7 +27,7 @@ export function SalesRanking() {
   return (
     <Card className="bg-card/30 backdrop-blur-md border-white/5 shadow-2xl h-full flex flex-col">
       <CardHeader>
-        <CardTitle className="text-xl font-bold uppercase tracking-tight">Desempenho por Vendedor</CardTitle>
+        <CardTitle className="text-xl font-bold uppercase tracking-tight">Desempenho Por Operador</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-8">
         {/* Pódio Section */}
@@ -92,7 +92,7 @@ export function SalesRanking() {
               <thead className="bg-white/5 text-[10px] sm:text-xs uppercase font-bold tracking-widest text-muted-foreground">
                 <tr>
                   <th className="px-4 sm:px-6 py-4">Rank</th>
-                  <th className="px-4 sm:px-6 py-4">Vendedor</th>
+                  <th className="px-4 sm:px-6 py-4">Operador</th>
                   <th className="px-4 sm:px-6 py-4 text-right">Faturamento</th>
                 </tr>
               </thead>
