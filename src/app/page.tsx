@@ -80,7 +80,6 @@ export default function DashboardPage() {
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Pedidos</h3>
-                <p className="text-xs font-bold text-primary uppercase tracking-widest cursor-pointer hover:underline">Ver Relatórios Completos</p>
               </div>
               <div className="relative z-10">
                 <table className="w-full text-left">
