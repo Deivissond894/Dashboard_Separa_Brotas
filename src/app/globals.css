@@ -5,27 +5,28 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 20%;
+    --foreground: 222 47% 11%;
     
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 20%;
+    --card-foreground: 222 47% 11%;
     
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 20%;
+    --popover-foreground: 222 47% 11%;
     
-    /* Roxo Intermediário: #6A4C93 */
-    --primary: 265 32% 44%;
+    /* Azul Marinho da Logo: #003366 */
+    --primary: 210 100% 20%;
     --primary-foreground: 0 0% 100%;
     
-    /* Azul de Relatório: #2D5A88 */
-    --secondary: 210 50% 36%;
+    /* Verde da Logo: #28A745 */
+    --secondary: 134 61% 41%;
     --secondary-foreground: 0 0% 100%;
     
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
     
-    --accent: 210 50% 36%;
-    --accent-foreground: 0 0% 100%;
+    /* Amarelo/Ouro da Logo: #FFCC00 */
+    --accent: 48 100% 50%;
+    --accent-foreground: 210 100% 20%;
     
     /* Vermelho Alerta: #D32F2F */
     --destructive: 0 64% 51%;
@@ -34,9 +35,16 @@
     /* Cinza de Borda: #CCCCCC */
     --border: 0 0% 80%;
     --input: 0 0% 80%;
-    --ring: 265 32% 44%;
+    --ring: 210 100% 20%;
     
     --radius: 0.5rem;
+
+    /* Cores de Gráfico baseadas na logo */
+    --chart-1: 210 100% 20%;
+    --chart-2: 134 61% 41%;
+    --chart-3: 48 100% 50%;
+    --chart-4: 211 100% 35%;
+    --chart-5: 200 80% 45%;
   }
 }
 
