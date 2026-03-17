@@ -54,9 +54,9 @@ export function DashboardFilters() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Período de Entrega */}
-          <div className="space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
+          {/* Período de Entrega - 4 colunas */}
+          <div className="space-y-2 lg:col-span-4">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Período de Entrega</Label>
             <div className="flex gap-2">
               <div className="relative w-full">
@@ -80,8 +80,8 @@ export function DashboardFilters() {
             </div>
           </div>
 
-          {/* Número do Pedido */}
-          <div className="space-y-2">
+          {/* Número do Pedido - 2 colunas (Diminuído como solicitado) */}
+          <div className="space-y-2 lg:col-span-2">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Número do Pedido</Label>
             <div className="relative w-full">
               <Input 
@@ -94,8 +94,8 @@ export function DashboardFilters() {
             </div>
           </div>
 
-          {/* Operador */}
-          <div className="space-y-2">
+          {/* Operador - 3 colunas */}
+          <div className="space-y-2 lg:col-span-3">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Operador / Vendedor</Label>
             <Select value={operator} onValueChange={setOperator}>
               <SelectTrigger className="bg-white/5 border-white/10 text-xs h-10">
@@ -110,8 +110,8 @@ export function DashboardFilters() {
             </Select>
           </div>
 
-          {/* Status */}
-          <div className="space-y-2">
+          {/* Status - 3 colunas */}
+          <div className="space-y-2 lg:col-span-3">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Status do Processo</Label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger className="bg-white/5 border-white/10 text-xs h-10 text-primary font-bold">
