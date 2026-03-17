@@ -6,13 +6,13 @@ import { Trophy, Medal, Award } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const sellers = [
-  { rank: 1, name: "Carla Ferreira", value: "R$ 4,71 M", avatar: "https://picsum.photos/seed/seller1/100" },
-  { rank: 2, name: "Alex Morgan", value: "R$ 3,3 M", avatar: "https://picsum.photos/seed/seller2/100" },
-  { rank: 3, name: "Gustavo Gomes", value: "R$ 2,45 M", avatar: "https://picsum.photos/seed/seller3/100" },
-  { rank: 4, name: "Felipe Gonçalves", value: "R$ 1.676.337", avatar: "https://picsum.photos/seed/seller4/100" },
-  { rank: 5, name: "Leonardo Cardoso", value: "R$ 1.607.712", avatar: "https://picsum.photos/seed/seller5/100" },
-  { rank: 6, name: "Isabella Sousa", value: "R$ 870.302", avatar: "https://picsum.photos/seed/seller6/100" },
-  { rank: 7, name: "Kaua Araujo", value: "R$ 821.425", avatar: "https://picsum.photos/seed/seller7/100" },
+  { rank: 1, name: "Carla Ferreira", value: "32 min", avatar: "https://picsum.photos/seed/seller1/100" },
+  { rank: 2, name: "Alex Morgan", value: "35 min", avatar: "https://picsum.photos/seed/seller2/100" },
+  { rank: 3, name: "Gustavo Gomes", value: "38 min", avatar: "https://picsum.photos/seed/seller3/100" },
+  { rank: 4, name: "Felipe Gonçalves", value: "41 min", avatar: "https://picsum.photos/seed/seller4/100" },
+  { rank: 5, name: "Leonardo Cardoso", value: "44 min", avatar: "https://picsum.photos/seed/seller5/100" },
+  { rank: 6, name: "Isabella Sousa", value: "47 min", avatar: "https://picsum.photos/seed/seller6/100" },
+  { rank: 7, name: "Kaua Araujo", value: "50 min", avatar: "https://picsum.photos/seed/seller7/100" },
 ]
 
 export function SalesRanking() {
@@ -93,7 +93,7 @@ export function SalesRanking() {
                 <tr>
                   <th className="px-4 sm:px-6 py-4">Rank</th>
                   <th className="px-4 sm:px-6 py-4">Operador</th>
-                  <th className="px-4 sm:px-6 py-4 text-right">Faturamento</th>
+                  <th className="px-4 sm:px-6 py-4 text-right">Tempo Médio</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
