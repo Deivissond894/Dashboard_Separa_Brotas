@@ -1,5 +1,4 @@
 import * as React from "react"
-
 import { cn } from "@/lib/utils"
 
 const Card = React.forwardRef<
@@ -9,13 +8,26 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-lg border bg-card text-card-foreground shadow-sm relative overflow-hidden",
+      "relative rounded-lg p-[1.5px] overflow-hidden group shadow-2xl",
       className
     )}
     {...props}
   >
-    {children}
-    <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-primary/25 blur-[80px] pointer-events-none" />
+    {/* Animated Border Layer */}
+    <div 
+      className="absolute inset-[-100%] animate-spin-border opacity-50 transition-opacity group-hover:opacity-100"
+      style={{
+        background: `conic-gradient(from 0deg, hsl(var(--primary)), hsl(var(--secondary)), hsl(var(--accent)), hsl(var(--primary)))`
+      }}
+    />
+    
+    {/* Inner Card Content */}
+    <div className="relative h-full w-full rounded-[calc(var(--radius)-1px)] bg-card text-card-foreground flex flex-col overflow-hidden">
+      {children}
+      
+      {/* Yellow Glow Effect (Increased as requested) */}
+      <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-primary/30 blur-[100px] pointer-events-none" />
+    </div>
   </div>
 ))
 Card.displayName = "Card"
@@ -26,7 +38,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6", className)}
+    className={cn("flex flex-col space-y-1.5 p-6 relative z-10", className)}
     {...props}
   />
 ))
@@ -39,7 +51,7 @@ const CardTitle = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "text-2xl font-semibold leading-none tracking-tight",
+      "text-2xl font-semibold leading-none tracking-tight relative z-10",
       className
     )}
     {...props}
@@ -53,7 +65,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
+    className={cn("text-sm text-muted-foreground relative z-10", className)}
     {...props}
   />
 ))
@@ -63,7 +75,7 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+  <div ref={ref} className={cn("p-6 pt-0 relative z-10", className)} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
@@ -73,7 +85,7 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center p-6 pt-0", className)}
+    className={cn("flex items-center p-6 pt-0 relative z-10", className)}
     {...props}
   />
 ))
