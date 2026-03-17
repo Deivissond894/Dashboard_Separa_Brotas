@@ -4,31 +4,39 @@
 
 @layer base {
   :root {
-    --background: 265 15% 15%;
-    --foreground: 265 10% 98%;
-    --card: 265 15% 18%;
-    --card-foreground: 265 10% 98%;
-    --popover: 265 15% 15%;
-    --popover-foreground: 265 10% 98%;
-    --primary: 272 67% 59%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 20%;
+    
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 20%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 20%;
+    
+    /* Roxo Intermediário: #6A4C93 */
+    --primary: 265 32% 44%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 255 100% 75%;
-    --secondary-foreground: 265 15% 15%;
-    --muted: 265 15% 25%;
-    --muted-foreground: 265 10% 70%;
-    --accent: 255 100% 75%;
-    --accent-foreground: 265 15% 15%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 265 15% 25%;
-    --input: 265 15% 25%;
-    --ring: 272 67% 59%;
-    --chart-1: 272 67% 59%;
-    --chart-2: 255 100% 75%;
-    --chart-3: 280 65% 60%;
-    --chart-4: 250 80% 80%;
-    --chart-5: 260 70% 70%;
-    --radius: 0.75rem;
+    
+    /* Azul de Relatório: #2D5A88 */
+    --secondary: 210 50% 36%;
+    --secondary-foreground: 0 0% 100%;
+    
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 40%;
+    
+    --accent: 210 50% 36%;
+    --accent-foreground: 0 0% 100%;
+    
+    /* Vermelho Alerta: #D32F2F */
+    --destructive: 0 64% 51%;
+    --destructive-foreground: 0 0% 100%;
+    
+    /* Cinza de Borda: #CCCCCC */
+    --border: 0 0% 80%;
+    --input: 0 0% 80%;
+    --ring: 265 32% 44%;
+    
+    --radius: 0.5rem;
   }
 }
 
@@ -39,9 +47,4 @@
   body {
     @apply bg-background text-foreground font-body antialiased;
   }
-}
-
-/* Custom styles for the Funnel appearance */
-.funnel-container {
-  clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
 }
