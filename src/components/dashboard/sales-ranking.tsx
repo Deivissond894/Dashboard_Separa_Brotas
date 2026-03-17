@@ -1,19 +1,18 @@
-
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Trophy, Medal, Award } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const sellers = [
-  { rank: 1, name: "Carla Ferreira", value: "32 min", avatar: "https://picsum.photos/seed/seller1/100" },
-  { rank: 2, name: "Alex Morgan", value: "35 min", avatar: "https://picsum.photos/seed/seller2/100" },
-  { rank: 3, name: "Gustavo Gomes", value: "38 min", avatar: "https://picsum.photos/seed/seller3/100" },
-  { rank: 4, name: "Felipe Gonçalves", value: "41 min", avatar: "https://picsum.photos/seed/seller4/100" },
-  { rank: 5, name: "Leonardo Cardoso", value: "44 min", avatar: "https://picsum.photos/seed/seller5/100" },
-  { rank: 6, name: "Isabella Sousa", value: "47 min", avatar: "https://picsum.photos/seed/seller6/100" },
-  { rank: 7, name: "Kaua Araujo", value: "50 min", avatar: "https://picsum.photos/seed/seller7/100" },
+  { rank: 1, name: "Carla Ferreira", value: "32 min" },
+  { rank: 2, name: "Alex Morgan", value: "35 min" },
+  { rank: 3, name: "Gustavo Gomes", value: "38 min" },
+  { rank: 4, name: "Felipe Gonçalves", value: "41 min" },
+  { rank: 5, name: "Leonardo Cardoso", value: "44 min" },
+  { rank: 6, name: "Isabella Sousa", value: "47 min" },
+  { rank: 7, name: "Kaua Araujo", value: "50 min" },
 ]
 
 export function SalesRanking() {
@@ -47,8 +46,9 @@ export function SalesRanking() {
                     isSecond ? "w-14 h-14 sm:w-20 sm:h-20 border-secondary" : 
                     "w-12 h-12 sm:w-16 sm:h-16 border-accent"
                   )}>
-                    <AvatarImage src={seller.avatar} />
-                    <AvatarFallback>{seller.name.substring(0, 2)}</AvatarFallback>
+                    <AvatarFallback className="bg-white/10 text-white text-lg font-black">
+                      {seller.name.charAt(0).toUpperCase()}
+                    </AvatarFallback>
                   </Avatar>
                   <div className={cn(
                     "absolute -bottom-1 -right-1 w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-black text-white shadow-xl z-20",
@@ -104,8 +104,9 @@ export function SalesRanking() {
                     <td className="px-4 sm:px-6 py-3.5">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8 sm:h-9 sm:w-9 border border-white/10 group-hover:border-primary/50 transition-colors">
-                          <AvatarImage src={seller.avatar} />
-                          <AvatarFallback>{seller.name.substring(0, 2)}</AvatarFallback>
+                          <AvatarFallback className="bg-white/10 text-white text-xs font-bold">
+                            {seller.name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
                         </Avatar>
                         <span className="text-sm font-semibold text-white group-hover:text-primary transition-colors">{seller.name}</span>
                       </div>
