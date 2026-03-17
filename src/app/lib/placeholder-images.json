@@ -10,7 +10,7 @@
     {
       "id": "refrigera-icon",
       "description": "Ícone Refrigera Brasil",
-      "imageUrl": "https://picsum.photos/seed/refrigera-cooling-icon/128/128",
+      "imageUrl": "/icon.png",
       "imageHint": "cooling icon"
     }
   ]

@@ -27,23 +27,24 @@ export default function DashboardPage() {
           {/* Header Branding Section */}
           <div className="flex flex-col items-center justify-center gap-4 py-6">
             {icon && (
-              <div className="relative h-16 w-16 mb-2">
+              <div className="relative h-20 w-20 mb-2">
                 <Image 
                   src={icon.imageUrl} 
                   alt={icon.description} 
                   fill
                   className="object-contain"
                   data-ai-hint={icon.imageHint}
+                  priority
                 />
               </div>
             )}
             {logo && (
-              <div className="relative h-20 w-full max-w-[350px]">
+              <div className="relative h-16 w-full max-w-[300px]">
                 <Image 
                   src={logo.imageUrl} 
                   alt={logo.description} 
                   fill
-                  className="object-contain"
+                  className="object-contain opacity-80"
                   data-ai-hint={logo.imageHint}
                 />
               </div>
@@ -53,36 +54,36 @@ export default function DashboardPage() {
           {/* KPI Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
             <KPICard 
-              title="No of Deals" 
+              title="Total de Negócios" 
               value={kpiData.deals.total} 
               trend={kpiData.deals.trend}
-              subtitle="vs last month"
+              subtitle="vs mês anterior"
               icon={<Briefcase className="w-5 h-5" />}
             />
             <KPICard 
-              title="Open Deals" 
+              title="Negócios Abertos" 
               value={kpiData.deals.open} 
-              subtitle="Current active deals"
+              subtitle="Ativos no momento"
               icon={<Unlock className="w-5 h-5" />}
             />
             <KPICard 
-              title="Revenue" 
-              value={`$${(kpiData.revenue.actual / 1000000).toFixed(2)}M`} 
+              title="Receita YTD" 
+              value={`R$ ${(kpiData.revenue.actual / 1000000).toFixed(2)}M`} 
               trend={kpiData.revenue.trend}
-              subtitle="YTD actual revenue"
+              subtitle="Realizado"
               icon={<DollarSign className="w-5 h-5" />}
             />
             <KPICard 
-              title="Expected" 
-              value={`$${(kpiData.revenue.expected / 1000000).toFixed(2)}M`} 
-              subtitle="Forecasted total"
+              title="Expectativa" 
+              value={`R$ ${(kpiData.revenue.expected / 1000000).toFixed(2)}M`} 
+              subtitle="Projeção total"
               icon={<BarChart className="w-5 h-5" />}
             />
             <KPICard 
-              title="Win %" 
+              title="Taxa de Conversão" 
               value={`${kpiData.winRate.percentage}%`} 
               trend={kpiData.winRate.trend}
-              subtitle="Conversion rate"
+              subtitle="Eficiência"
               icon={<CheckCircle2 className="w-5 h-5" />}
             />
           </div>
@@ -100,28 +101,28 @@ export default function DashboardPage() {
           {/* Recent Deals Section */}
           <Card className="p-6 shadow-xl border-border">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold text-white">Live Deal Tracker</h3>
-              <p className="text-xs font-bold text-primary uppercase tracking-widest cursor-pointer hover:underline">View All Reports</p>
+              <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Negócios</h3>
+              <p className="text-xs font-bold text-primary uppercase tracking-widest cursor-pointer hover:underline">Ver Relatórios Completos</p>
             </div>
             <div className="overflow-x-auto relative z-10">
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wider">
-                    <th className="pb-4 font-semibold">Client Name</th>
-                    <th className="pb-4 font-semibold">Deal Value</th>
-                    <th className="pb-4 font-semibold">Stage</th>
-                    <th className="pb-4 font-semibold">Probability</th>
-                    <th className="pb-4 font-semibold text-right">Owner</th>
+                    <th className="pb-4 font-semibold">Cliente</th>
+                    <th className="pb-4 font-semibold">Valor</th>
+                    <th className="pb-4 font-semibold">Estágio</th>
+                    <th className="pb-4 font-semibold">Probabilidade</th>
+                    <th className="pb-4 font-semibold text-right">Responsável</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {[
-                    { client: "Global Tech Inc.", value: "$240k", stage: "Negotiation", prob: "75%", owner: "AM" },
-                    { client: "Starlight Systems", value: "$120k", stage: "Proposal", prob: "40%", owner: "JD" },
-                    { client: "Vertex Media", value: "$45k", stage: "Closed Won", prob: "100%", owner: "AM" },
-                    { client: "Cloud Nine Co.", value: "$850k", stage: "Qualified", prob: "20%", owner: "KL" },
+                    { client: "Indústrias Alimento S.A.", value: "R$ 240k", stage: "Negociação", prob: "75%", owner: "AM" },
+                    { client: "Sistemas Estrela", value: "R$ 120k", stage: "Proposta", prob: "40%", owner: "JD" },
+                    { client: "Mídia Vertex", value: "R$ 45k", stage: "Fechado", prob: "100%", owner: "AM" },
+                    { client: "Logística Nuvem", value: "R$ 850k", stage: "Qualificado", prob: "20%", owner: "KL" },
                   ].map((deal, idx) => (
-                    <tr key={idx} className="group hover:bg-muted/30 transition-colors cursor-pointer">
+                    <tr key={idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
                       <td className="py-4 font-medium text-sm text-white">{deal.client}</td>
                       <td className="py-4 text-sm font-semibold text-primary">{deal.value}</td>
                       <td className="py-4">
