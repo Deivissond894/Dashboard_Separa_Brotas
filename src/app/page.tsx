@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card"
 import { 
   Briefcase, 
   Unlock, 
-  DollarSign, 
+  Clock, 
   BarChart, 
   CheckCircle2
 } from "lucide-react"
@@ -34,11 +34,11 @@ export default function DashboardPage() {
               icon={<Unlock className="w-5 h-5" />}
             />
             <KPICard 
-              title="Receita YTD" 
-              value={`R$ ${(kpiData.revenue.actual / 1000000).toFixed(2)}M`} 
-              trend={kpiData.revenue.trend}
-              subtitle="Realizado"
-              icon={<DollarSign className="w-5 h-5" />}
+              title="Tempo médio de separação" 
+              value="42 min" 
+              trend={-5.2}
+              subtitle="vs semana passada"
+              icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
               title="Expectativa" 
