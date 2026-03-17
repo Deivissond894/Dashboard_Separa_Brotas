@@ -6,8 +6,6 @@ import { QuarterlyChart } from "@/components/dashboard/quarterly-chart"
 import { PipelineFunnel } from "@/components/dashboard/pipeline-funnel"
 import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
-import Image from "next/image"
 import { 
   Briefcase, 
   Unlock, 
@@ -17,40 +15,10 @@ import {
 } from "lucide-react"
 
 export default function DashboardPage() {
-  const logo = PlaceHolderImages.find(img => img.id === "refrigera-logo");
-  const icon = PlaceHolderImages.find(img => img.id === "refrigera-icon");
-
   return (
     <div className="flex min-h-screen bg-background w-full text-foreground">
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
-          {/* Header Branding Section */}
-          <div className="flex flex-col items-center justify-center gap-4 py-6">
-            {icon && (
-              <div className="relative h-20 w-20 mb-2">
-                <Image 
-                  src={icon.imageUrl} 
-                  alt={icon.description} 
-                  fill
-                  className="object-contain"
-                  data-ai-hint={icon.imageHint}
-                  priority
-                />
-              </div>
-            )}
-            {logo && (
-              <div className="relative h-16 w-full max-w-[300px]">
-                <Image 
-                  src={logo.imageUrl} 
-                  alt={logo.description} 
-                  fill
-                  className="object-contain opacity-80"
-                  data-ai-hint={logo.imageHint}
-                />
-              </div>
-            )}
-          </div>
-
           {/* KPI Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
             <KPICard 
