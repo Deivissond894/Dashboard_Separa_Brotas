@@ -6,7 +6,7 @@ import { DashboardFilters } from "@/components/dashboard/filters"
 import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
 import { 
-  Briefcase, 
+  Package, 
   Unlock, 
   Clock, 
   Search, 
@@ -35,7 +35,7 @@ export default function DashboardPage() {
               value={kpiData.deals.total} 
               trend={kpiData.deals.trend}
               subtitle="vs mês anterior"
-              icon={<Briefcase className="w-5 h-5" />}
+              icon={<Package className="w-5 h-5" />}
             />
             <KPICard 
               title="PEDIDOS ATIVOS" 
