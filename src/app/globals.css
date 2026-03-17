@@ -4,47 +4,47 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    /* Fundo Azul Marinho da Logo (#003366) */
+    --background: 210 100% 12%;
+    --foreground: 210 20% 98%;
     
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    /* Cards levemente mais claros que o fundo para profundidade */
+    --card: 210 100% 15%;
+    --card-foreground: 210 20% 98%;
     
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 210 100% 10%;
+    --popover-foreground: 210 20% 98%;
     
-    /* Azul Marinho da Logo: #003366 */
-    --primary: 210 100% 20%;
-    --primary-foreground: 0 0% 100%;
+    /* Amarelo/Ouro da Logo como cor de destaque principal (#FFCC00) */
+    --primary: 48 100% 50%;
+    --primary-foreground: 210 100% 12%;
     
-    /* Verde da Logo: #28A745 */
+    /* Verde da Logo como cor secundária (#28A745) */
     --secondary: 134 61% 41%;
     --secondary-foreground: 0 0% 100%;
     
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 210 50% 25%;
+    --muted-foreground: 210 20% 70%;
     
-    /* Amarelo/Ouro da Logo: #FFCC00 */
-    --accent: 48 100% 50%;
-    --accent-foreground: 210 100% 20%;
+    /* Azul Brilhante para acentos adicionais */
+    --accent: 211 100% 45%;
+    --accent-foreground: 0 0% 100%;
     
-    /* Vermelho Alerta: #D32F2F */
-    --destructive: 0 64% 51%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     
-    /* Cinza de Borda: #CCCCCC */
-    --border: 0 0% 80%;
-    --input: 0 0% 80%;
-    --ring: 210 100% 20%;
+    --border: 210 50% 25%;
+    --input: 210 50% 25%;
+    --ring: 48 100% 50%;
     
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    /* Cores de Gráfico baseadas na logo */
-    --chart-1: 210 100% 20%;
+    /* Cores de Gráfico vibrantes para fundo escuro */
+    --chart-1: 48 100% 50%;
     --chart-2: 134 61% 41%;
-    --chart-3: 48 100% 50%;
-    --chart-4: 211 100% 35%;
-    --chart-5: 200 80% 45%;
+    --chart-3: 211 100% 60%;
+    --chart-4: 190 90% 50%;
+    --chart-5: 280 65% 60%;
   }
 }
 
