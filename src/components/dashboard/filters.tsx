@@ -59,23 +59,23 @@ export function DashboardFilters() {
           <div className="space-y-2">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Período de Entrega</Label>
             <div className="flex gap-2">
-              <div className="relative flex-1">
+              <div className="relative w-full">
                 <Input 
                   type="date" 
-                  className="bg-white/5 border-white/10 text-xs h-10 pl-8 pr-2 appearance-none" 
+                  className="bg-white/5 border-white/10 text-xs h-10 pl-9 pr-2 appearance-none w-full" 
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                 />
-                <CalendarIcon className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                <CalendarIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none z-10" />
               </div>
-              <div className="relative flex-1">
+              <div className="relative w-full">
                 <Input 
                   type="date" 
-                  className="bg-white/5 border-white/10 text-xs h-10 pl-8 pr-2 appearance-none" 
+                  className="bg-white/5 border-white/10 text-xs h-10 pl-9 pr-2 appearance-none w-full" 
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                 />
-                <CalendarIcon className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                <CalendarIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none z-10" />
               </div>
             </div>
           </div>
@@ -83,14 +83,14 @@ export function DashboardFilters() {
           {/* Número do Pedido */}
           <div className="space-y-2">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Número do Pedido</Label>
-            <div className="relative">
+            <div className="relative w-full">
               <Input 
                 placeholder="Ex: #8923" 
-                className="bg-white/5 border-white/10 text-xs h-10 pl-10" 
+                className="bg-white/5 border-white/10 text-xs h-10 pl-10 w-full" 
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
               />
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground z-10" />
             </div>
           </div>
 
