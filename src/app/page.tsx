@@ -1,10 +1,10 @@
-
 "use client"
 
 import { KPICard } from "@/components/dashboard/kpi-card"
 import { QuarterlyChart } from "@/components/dashboard/quarterly-chart"
 import { PipelineFunnel } from "@/components/dashboard/pipeline-funnel"
 import { kpiData } from "@/lib/mock-data"
+import { Card } from "@/components/ui/card"
 import { 
   Briefcase, 
   Unlock, 
@@ -66,12 +66,12 @@ export default function DashboardPage() {
           </div>
 
           {/* Recent Deals Section */}
-          <div className="bg-card border border-border rounded-2xl p-6 shadow-xl">
+          <Card className="p-6 shadow-xl border-border">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-bold text-white">Live Deal Tracker</h3>
               <p className="text-xs font-bold text-primary uppercase tracking-widest cursor-pointer hover:underline">View All Reports</p>
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto relative z-10">
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wider">
@@ -108,7 +108,7 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </Card>
         </div>
       </main>
     </div>

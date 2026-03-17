@@ -5,15 +5,18 @@ import { cn } from "@/lib/utils"
 const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      "rounded-lg border bg-card text-card-foreground shadow-sm",
+      "rounded-lg border bg-card text-card-foreground shadow-sm relative overflow-hidden",
       className
     )}
     {...props}
-  />
+  >
+    {children}
+    <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-primary/15 blur-[40px] pointer-events-none" />
+  </div>
 ))
 Card.displayName = "Card"
 
