@@ -15,7 +15,7 @@ const Card = React.forwardRef<
     {...props}
   >
     {children}
-    <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-primary/15 blur-[40px] pointer-events-none" />
+    <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-primary/25 blur-[80px] pointer-events-none" />
   </div>
 ))
 Card.displayName = "Card"
