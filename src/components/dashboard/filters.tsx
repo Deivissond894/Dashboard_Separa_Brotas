@@ -55,9 +55,9 @@ export function DashboardFilters() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
-          {/* Período de Entrega - 4 colunas */}
+          {/* Período - 4 colunas */}
           <div className="space-y-2 lg:col-span-4">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Período de Entrega</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Período</Label>
             <div className="flex gap-2">
               <div className="relative w-full">
                 <Input 
@@ -80,7 +80,7 @@ export function DashboardFilters() {
             </div>
           </div>
 
-          {/* Número do Pedido - 2 colunas (Diminuído como solicitado) */}
+          {/* Número do Pedido - 2 colunas */}
           <div className="space-y-2 lg:col-span-2">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Número do Pedido</Label>
             <div className="relative w-full">
