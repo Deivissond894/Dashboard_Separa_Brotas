@@ -5,6 +5,8 @@ import { SalesRanking } from "@/components/dashboard/sales-ranking"
 import { DashboardFilters } from "@/components/dashboard/filters"
 import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
 import { 
   Package, 
   PackageOpen, 
@@ -78,8 +80,20 @@ export default function DashboardPage() {
           {/* Recent Orders Section */}
           <Card className="shadow-xl border border-white/10">
             <div className="p-6">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Pedidos</h3>
+                <div className="flex items-center gap-2 max-w-sm w-full">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      placeholder="Buscar pedido ou operador..." 
+                      className="pl-9 bg-white/5 border-white/10 h-10 text-xs"
+                    />
+                  </div>
+                  <Button className="bg-secondary hover:bg-secondary/80 text-white font-black text-[10px] uppercase tracking-widest h-10 px-6">
+                    Procurar
+                  </Button>
+                </div>
               </div>
               <div className="relative z-10">
                 <table className="w-full text-left">
