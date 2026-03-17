@@ -1,3 +1,4 @@
+
 "use client"
 
 import { KPICard } from "@/components/dashboard/kpi-card"
@@ -65,7 +66,7 @@ export default function DashboardPage() {
             <SalesRanking />
           </div>
 
-          {/* Recent Deals Section */}
+          {/* Recent Orders Section */}
           <Card className="p-6 shadow-xl border-border">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Pedidos</h3>
@@ -92,10 +93,8 @@ export default function DashboardPage() {
                       <td className="py-4 font-bold text-sm text-primary">{order.id}</td>
                       <td className="py-4 text-sm font-medium text-white">{order.operator}</td>
                       <td className="py-4 text-sm text-muted-foreground">{order.datetime}</td>
-                      <td className="py-4 text-right">
-                        <span className="text-[10px] px-2 py-1 rounded-full bg-secondary/20 text-secondary font-bold uppercase">
-                          {order.status}
-                        </span>
+                      <td className="py-4 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        {order.status}
                       </td>
                     </tr>
                   ))}
