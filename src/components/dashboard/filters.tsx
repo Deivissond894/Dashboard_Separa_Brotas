@@ -55,50 +55,50 @@ export function DashboardFilters() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Datas */}
+          {/* Período de Entrega */}
           <div className="space-y-2">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Período de Entrega</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Período de Entrega</Label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Input 
                   type="date" 
-                  className="bg-white/5 border-white/10 text-xs h-9 pl-8" 
+                  className="bg-white/5 border-white/10 text-xs h-10 pl-8 pr-2 appearance-none" 
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                 />
-                <CalendarIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <CalendarIcon className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               </div>
               <div className="relative flex-1">
                 <Input 
                   type="date" 
-                  className="bg-white/5 border-white/10 text-xs h-9 pl-8" 
+                  className="bg-white/5 border-white/10 text-xs h-10 pl-8 pr-2 appearance-none" 
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                 />
-                <CalendarIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <CalendarIcon className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               </div>
             </div>
           </div>
 
-          {/* Identificadores */}
+          {/* Número do Pedido */}
           <div className="space-y-2">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Número do Pedido</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Número do Pedido</Label>
             <div className="relative">
               <Input 
                 placeholder="Ex: #8923" 
-                className="bg-white/5 border-white/10 text-xs h-9 pl-9" 
+                className="bg-white/5 border-white/10 text-xs h-10 pl-10" 
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
               />
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             </div>
           </div>
 
           {/* Operador */}
           <div className="space-y-2">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Operador / Vendedor</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Operador / Vendedor</Label>
             <Select value={operator} onValueChange={setOperator}>
-              <SelectTrigger className="bg-white/5 border-white/10 text-xs h-9">
+              <SelectTrigger className="bg-white/5 border-white/10 text-xs h-10">
                 <SelectValue placeholder="Selecionar todos" />
               </SelectTrigger>
               <SelectContent>
@@ -112,9 +112,9 @@ export function DashboardFilters() {
 
           {/* Status */}
           <div className="space-y-2">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Status do Processo</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Status do Processo</Label>
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="bg-white/5 border-white/10 text-xs h-9 text-primary font-bold">
+              <SelectTrigger className="bg-white/5 border-white/10 text-xs h-10 text-primary font-bold">
                 <SelectValue placeholder="Todos os Status" />
               </SelectTrigger>
               <SelectContent>
