@@ -7,7 +7,7 @@ import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
 import { 
   Package, 
-  Unlock, 
+  PackageOpen, 
   Clock, 
   Search, 
   XCircle,
@@ -41,7 +41,7 @@ export default function DashboardPage() {
               title="PEDIDOS ATIVOS" 
               value={kpiData.deals.open} 
               subtitle="Ativos no momento"
-              icon={<Unlock className="w-5 h-5" />}
+              icon={<PackageOpen className="w-5 h-5" />}
             />
             <KPICard 
               title="Tempo médio de separação" 
