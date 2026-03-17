@@ -2,7 +2,6 @@
 
 import { KPICard } from "@/components/dashboard/kpi-card"
 import { SalesRanking } from "@/components/dashboard/sales-ranking"
-import { PipelineFunnel } from "@/components/dashboard/pipeline-funnel"
 import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
 import { 
@@ -61,14 +60,9 @@ export default function DashboardPage() {
             />
           </div>
 
-          {/* Ranking and Funnel Row */}
-          <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
-            <div className="xl:col-span-3">
-              <SalesRanking />
-            </div>
-            <div className="xl:col-span-1">
-              <PipelineFunnel />
-            </div>
+          {/* Ranking Section */}
+          <div className="w-full">
+            <SalesRanking />
           </div>
 
           {/* Recent Deals Section */}
