@@ -1,8 +1,8 @@
-
 "use client"
 
 import { KPICard } from "@/components/dashboard/kpi-card"
 import { SalesRanking } from "@/components/dashboard/sales-ranking"
+import { DashboardFilters } from "@/components/dashboard/filters"
 import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
 import { 
@@ -19,6 +19,15 @@ export default function DashboardPage() {
     <div className="flex min-h-screen bg-background w-full text-foreground">
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
+          {/* Header & Filters Section */}
+          <div className="space-y-6">
+            <div className="flex flex-col gap-1">
+              <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
+              <p className="text-muted-foreground text-sm">Gerencie pedidos e monitore o desempenho da equipe em tempo real.</p>
+            </div>
+            <DashboardFilters />
+          </div>
+
           {/* KPI Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <KPICard 
