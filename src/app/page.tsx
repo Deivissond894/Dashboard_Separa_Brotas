@@ -74,34 +74,28 @@ export default function DashboardPage() {
             <div className="overflow-x-auto relative z-10">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wider">
-                    <th className="pb-4 font-semibold">Cliente</th>
-                    <th className="pb-4 font-semibold">Valor</th>
-                    <th className="pb-4 font-semibold">Estágio</th>
-                    <th className="pb-4 font-semibold">Probabilidade</th>
-                    <th className="pb-4 font-semibold text-right">Responsável</th>
+                  <tr className="border-b border-border text-muted-foreground text-[10px] uppercase tracking-wider">
+                    <th className="pb-4 font-semibold">PEDIDOS</th>
+                    <th className="pb-4 font-semibold">OPERADORES</th>
+                    <th className="pb-4 font-semibold">DATA E HORA</th>
+                    <th className="pb-4 font-semibold text-right">STATUS</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {[
-                    { client: "Indústrias Alimento S.A.", value: "R$ 240k", stage: "Negociação", prob: "75%", owner: "AM" },
-                    { client: "Sistemas Estrela", value: "R$ 120k", stage: "Proposta", prob: "40%", owner: "JD" },
-                    { client: "Mídia Vertex", value: "R$ 45k", stage: "Fechado", prob: "100%", owner: "AM" },
-                    { client: "Logística Nuvem", value: "R$ 850k", stage: "Qualificado", prob: "20%", owner: "KL" },
-                  ].map((deal, idx) => (
+                    { id: "#8923", operator: "Carla Ferreira", datetime: "22/05/2024 14:30", status: "Em Separação" },
+                    { id: "#8924", operator: "Alex Morgan", datetime: "22/05/2024 14:45", status: "Concluído" },
+                    { id: "#8925", operator: "Gustavo Gomes", datetime: "22/05/2024 15:00", status: "Pendente" },
+                    { id: "#8926", operator: "Felipe Gonçalves", datetime: "22/05/2024 15:15", status: "Em Rota" },
+                  ].map((order, idx) => (
                     <tr key={idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
-                      <td className="py-4 font-medium text-sm text-white">{deal.client}</td>
-                      <td className="py-4 text-sm font-semibold text-primary">{deal.value}</td>
-                      <td className="py-4">
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary/20 text-secondary font-bold uppercase">
-                          {deal.stage}
-                        </span>
-                      </td>
-                      <td className="py-4 text-sm text-muted-foreground">{deal.prob}</td>
+                      <td className="py-4 font-bold text-sm text-primary">{order.id}</td>
+                      <td className="py-4 text-sm font-medium text-white">{order.operator}</td>
+                      <td className="py-4 text-sm text-muted-foreground">{order.datetime}</td>
                       <td className="py-4 text-right">
-                        <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-[10px] font-bold text-primary ml-auto group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                          {deal.owner}
-                        </div>
+                        <span className="text-[10px] px-2 py-1 rounded-full bg-secondary/20 text-secondary font-bold uppercase">
+                          {order.status}
+                        </span>
                       </td>
                     </tr>
                   ))}
