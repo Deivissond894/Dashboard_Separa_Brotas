@@ -43,21 +43,27 @@ export default function DashboardPage() {
       constraints.push(where("status", "==", filters.status))
     }
 
+    // Só aplica filtro de data se o campo existir e o filtro estiver preenchido
     if (filters.startDate) {
       constraints.push(where("dataHora", ">=", filters.startDate))
     }
 
     if (filters.endDate) {
-      // Adicionando o final do dia para a data de término
       constraints.push(where("dataHora", "<=", filters.endDate + "T23:59:59"))
+    }
+
+    if (filters.orderNumber) {
+      // Nota: Filtros de busca por ID exato ou prefixo no Firestore
+      constraints.push(where("id", "==", filters.orderNumber))
     }
 
     return constraints
   }
 
-  // Queries Memorizadas para evitar re-renderizações infinitas
+  // Queries Memorizadas
   const pedidosAtivosQuery = useMemo(() => {
     if (!db) return null
+    // Se não houver filtros de data, traz tudo que não está concluído
     const constraints = getQueryConstraints([where("status", "!=", "Concluído")])
     return query(collection(db, "pedidosAtivos"), ...constraints)
   }, [db, filters])
@@ -65,7 +71,7 @@ export default function DashboardPage() {
   const pedidosConfirmadosQuery = useMemo(() => {
     if (!db) return null
     const constraints = getQueryConstraints([])
-    return query(collection(db, "relatorioPedidos"), ...constraints)
+    return query(collection(db, "pedidosConfirmados"), ...constraints)
   }, [db, filters])
 
   const materiaisNaoEncontradosQuery = useMemo(() => {
@@ -76,17 +82,20 @@ export default function DashboardPage() {
   
   const relatorioPedidosQuery = useMemo(() => {
     if (!db) return null
-    const constraints = getQueryConstraints([orderBy("dataHora", "desc"), limit(20)])
-    return query(collection(db, "relatorioPedidos"), ...constraints)
+    // Ordenação por dataHora só funciona se o campo existir em todos os docs retornados
+    // Para evitar erros de índice, vamos remover o orderBy se houver risco de dados faltantes
+    const hasDateFilter = filters.startDate || filters.endDate
+    const constraints = getQueryConstraints(hasDateFilter ? [orderBy("dataHora", "desc")] : [])
+    return query(collection(db, "relatorioPedidos"), ...constraints, limit(50))
   }, [db, filters])
 
-  // Hooks de dados em tempo real
+  // Hooks de dados
   const { data: pedidosAtivos, loading: loadingAtivos } = useCollection(pedidosAtivosQuery)
   const { data: pedidosConfirmados, loading: loadingConfirmados } = useCollection(pedidosConfirmadosQuery)
   const { data: relatorioPedidos, loading: loadingRelatorio } = useCollection(relatorioPedidosQuery)
   const { data: materiaisNaoEncontrados, loading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
 
-  // Contagens filtradas
+  // Contagens
   const totalPedidosCount = pedidosConfirmados?.length || 0
   const pedidosAtivosCount = pedidosAtivos?.length || 0
   const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0
@@ -95,7 +104,6 @@ export default function DashboardPage() {
     <div className="flex min-h-screen bg-background w-full text-foreground">
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
-          {/* Header & Filters Section */}
           <div className="space-y-6">
             <div className="flex flex-col gap-1">
               <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
@@ -104,12 +112,11 @@ export default function DashboardPage() {
             <DashboardFilters filters={filters} onFilterChange={setFilters} />
           </div>
 
-          {/* KPI Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <KPICard 
               title="Total de pedidos" 
               value={loadingConfirmados ? <Loader2 className="animate-spin h-6 w-6" /> : totalPedidosCount} 
-              subtitle="Filtrados"
+              subtitle="Na coleção confirmados"
               icon={<Package className="w-5 h-5" />}
             />
             <KPICard 
@@ -122,7 +129,7 @@ export default function DashboardPage() {
               title="Tempo médio de separação" 
               value="42 min" 
               trend={-5.2}
-              subtitle="vs semana passada"
+              subtitle="Geral da equipe"
               icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
@@ -140,12 +147,10 @@ export default function DashboardPage() {
             />
           </div>
 
-          {/* Ranking Section */}
           <div className="w-full">
             <SalesRanking />
           </div>
 
-          {/* Recent Orders Section */}
           <Card className="shadow-xl border border-white/10">
             <div className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -154,7 +159,7 @@ export default function DashboardPage() {
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
-                      placeholder="Buscar pedido ou operador..." 
+                      placeholder="Buscar ID exato..." 
                       className="pl-9 bg-white/5 border-white/10 h-10 text-xs"
                       value={filters.orderNumber}
                       onChange={(e) => setFilters(prev => ({ ...prev, orderNumber: e.target.value }))}
@@ -169,8 +174,8 @@ export default function DashboardPage() {
                 <table className="w-full text-left min-w-[600px]">
                   <thead>
                     <tr className="border-b border-border text-muted-foreground text-[10px] uppercase tracking-wider">
-                      <th className="pb-4 font-semibold">PEDIDOS</th>
-                      <th className="pb-4 font-semibold">OPERADORES</th>
+                      <th className="pb-4 font-semibold">PEDIDO</th>
+                      <th className="pb-4 font-semibold">OPERADOR</th>
                       <th className="pb-4 font-semibold">DATA E HORA</th>
                       <th className="pb-4 font-semibold text-right">STATUS</th>
                     </tr>
@@ -187,7 +192,11 @@ export default function DashboardPage() {
                         <td className="py-4 font-bold text-sm text-primary">{order.id || "N/A"}</td>
                         <td className="py-4 text-sm font-medium text-white">{order.operador || "S/O"}</td>
                         <td className="py-4 text-sm text-muted-foreground">
-                          {order.dataHora ? new Date(order.dataHora).toLocaleString('pt-BR') : "---"}
+                          {order.dataHora ? (
+                            new Date(order.dataHora).toLocaleString('pt-BR')
+                          ) : (
+                            <span className="italic text-muted-foreground/40">Data não informada</span>
+                          )}
                         </td>
                         <td className="py-4 text-right">
                           <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 text-muted-foreground uppercase tracking-widest">
@@ -198,7 +207,7 @@ export default function DashboardPage() {
                     ))}
                     {!loadingRelatorio && relatorioPedidos?.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado com estes filtros.</td>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado.</td>
                       </tr>
                     )}
                   </tbody>
