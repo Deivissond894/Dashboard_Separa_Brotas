@@ -9,15 +9,27 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useCollection, useFirestore } from "@/firebase"
-import { collection, query, orderBy, limit, where, QueryConstraint, Timestamp } from "firebase/firestore"
+import { 
+  collection, 
+  query, 
+  orderBy, 
+  limit, 
+  where, 
+  QueryConstraint, 
+  Timestamp,
+  addDoc,
+  serverTimestamp 
+} from "firebase/firestore"
 import { 
   Package, 
   PackageOpen, 
   Clock, 
   Search, 
   XCircle,
-  Loader2
+  Loader2,
+  Plus
 } from "lucide-react"
+import { toast } from "@/hooks/use-toast"
 
 export default function DashboardPage() {
   const db = useFirestore()
@@ -31,23 +43,52 @@ export default function DashboardPage() {
     status: "all"
   })
 
-  // Função auxiliar para formatar a data exibida na tabela
+  // Função para formatar a data vinda do Firebase (aceita String, Date ou Timestamp)
   const formatTableDate = (dataHora: any) => {
     if (!dataHora) return <span className="italic text-muted-foreground/40">Data não informada</span>
 
     try {
-      // Verifica se é um Timestamp do Firebase
+      // Caso seja o formato nativo do Firebase (Timestamp)
       if (dataHora instanceof Timestamp) {
         return dataHora.toDate().toLocaleString('pt-BR')
       }
-      // Verifica se é um objeto com segundos (formato comum do Firestore quando convertido pra JSON)
+      
+      // Caso seja um objeto com segundos (formato JSON do Firestore)
       if (dataHora && typeof dataHora === 'object' && 'seconds' in dataHora) {
         return new Date(dataHora.seconds * 1000).toLocaleString('pt-BR')
       }
-      // Tenta tratar como string ISO
-      return new Date(dataHora).toLocaleString('pt-BR')
-    } catch (e) {
+
+      // Caso seja uma string ISO
+      const date = new Date(dataHora)
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleString('pt-BR')
+      }
+
       return <span className="text-destructive/60">Formato inválido</span>
+    } catch (e) {
+      return <span className="text-destructive/60">Erro ao ler data</span>
+    }
+  }
+
+  // Função para criar um pedido de teste usando o horário automático do servidor
+  const handleSimulateNewOrder = async () => {
+    if (!db) return
+    
+    try {
+      // O serverTimestamp() diz ao Firebase: "grave a hora que esse documento chegar aí"
+      await addDoc(collection(db, "pedidosAtivos"), {
+        operador: "JEAN",
+        status: "Pendente",
+        dataHora: serverTimestamp(), // Data automática do servidor
+        id: `#${Math.floor(1000 + Math.random() * 9000)}`
+      })
+      
+      toast({
+        title: "Pedido Simulado",
+        description: "O Firebase gravou o horário exato da chegada automaticamente.",
+      })
+    } catch (error) {
+      console.error("Erro ao criar pedido:", error)
     }
   }
 
@@ -63,7 +104,6 @@ export default function DashboardPage() {
       constraints.push(where("status", "==", filters.status))
     }
 
-    // Só aplica filtro de data se o campo existir e o filtro estiver preenchido
     if (filters.startDate) {
       constraints.push(where("dataHora", ">=", filters.startDate))
     }
@@ -82,7 +122,7 @@ export default function DashboardPage() {
   // Queries Memorizadas
   const pedidosAtivosQuery = useMemo(() => {
     if (!db) return null
-    const constraints = getQueryConstraints([where("status", "!=", "Concluído")])
+    const constraints = getQueryConstraints([])
     return query(collection(db, "pedidosAtivos"), ...constraints)
   }, [db, filters])
 
@@ -100,9 +140,8 @@ export default function DashboardPage() {
   
   const relatorioPedidosQuery = useMemo(() => {
     if (!db) return null
-    // Evitamos orderBy por dataHora se o campo não existir em todos os docs para não ocultar registros no Firestore
-    const hasDateFilter = !!(filters.startDate || filters.endDate)
-    const constraints = getQueryConstraints(hasDateFilter ? [orderBy("dataHora", "desc")] : [])
+    const hasAnyFilter = filters.startDate || filters.endDate || filters.operator !== "all" || filters.status !== "all" || filters.orderNumber
+    const constraints = getQueryConstraints([])
     return query(collection(db, "relatorioPedidos"), ...constraints, limit(50))
   }, [db, filters])
 
@@ -122,9 +161,18 @@ export default function DashboardPage() {
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
           <div className="space-y-6">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
-              <p className="text-muted-foreground text-sm">Gerencie pedidos e monitore o desempenho da equipe em tempo real.</p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
+                <p className="text-muted-foreground text-sm">Gerencie pedidos e monitore o desempenho da equipe em tempo real.</p>
+              </div>
+              <Button 
+                onClick={handleSimulateNewOrder}
+                className="bg-primary text-primary-foreground font-black text-xs uppercase tracking-widest px-6"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Simular Pedido
+              </Button>
             </div>
             <DashboardFilters filters={filters} onFilterChange={setFilters} />
           </div>
@@ -133,7 +181,7 @@ export default function DashboardPage() {
             <KPICard 
               title="Total de pedidos" 
               value={loadingConfirmados ? <Loader2 className="animate-spin h-6 w-6" /> : totalPedidosCount} 
-              subtitle="Na coleção confirmados"
+              subtitle="Confirmados"
               icon={<Package className="w-5 h-5" />}
             />
             <KPICard 
@@ -143,24 +191,17 @@ export default function DashboardPage() {
               icon={<PackageOpen className="w-5 h-5" />}
             />
             <KPICard 
-              title="Tempo médio de separação" 
+              title="Tempo médio" 
               value="42 min" 
               trend={-5.2}
               subtitle="Geral da equipe"
               icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
-              title="Materiais Não Encontrados" 
-              value={
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1">
-                    <XCircle className="w-4 h-4 text-destructive" />
-                    <span className="text-destructive">{loadingMateriais ? "..." : materiaisNaoEncontradosCount}</span>
-                  </div>
-                </div>
-              } 
-              subtitle="Pendências de estoque"
-              icon={<Search className="w-5 h-5" />}
+              title="Não Encontrados" 
+              value={loadingMateriais ? "..." : materiaisNaoEncontradosCount} 
+              subtitle="Faltas no estoque"
+              icon={<XCircle className="w-5 h-5 text-destructive" />}
             />
           </div>
 
