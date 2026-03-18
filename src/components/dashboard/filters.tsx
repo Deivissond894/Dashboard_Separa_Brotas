@@ -1,6 +1,6 @@
+
 "use client"
 
-import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,19 +14,30 @@ import {
 } from "@/components/ui/select"
 import { Filter, Calendar as CalendarIcon, Search, Eraser } from "lucide-react"
 
-export function DashboardFilters() {
-  const [startDate, setStartDate] = useState("")
-  const [endDate, setEndDate] = useState("")
-  const [orderNumber, setOrderNumber] = useState("")
-  const [operator, setOperator] = useState("all")
-  const [status, setStatus] = useState("all")
+interface FiltersProps {
+  filters: {
+    startDate: string
+    endDate: string
+    orderNumber: string
+    operator: string
+    status: string
+  }
+  onFilterChange: (filters: any) => void
+}
 
+export function DashboardFilters({ filters, onFilterChange }: FiltersProps) {
   const handleClear = () => {
-    setStartDate("")
-    setEndDate("")
-    setOrderNumber("")
-    setOperator("all")
-    setStatus("all")
+    onFilterChange({
+      startDate: "",
+      endDate: "",
+      orderNumber: "",
+      operator: "all",
+      status: "all"
+    })
+  }
+
+  const updateFilter = (key: string, value: string) => {
+    onFilterChange((prev: any) => ({ ...prev, [key]: value }))
   }
 
   return (
@@ -63,8 +74,8 @@ export function DashboardFilters() {
                 <Input 
                   type="date" 
                   className="bg-white/5 border-white/10 text-xs h-10 pl-9 pr-2 appearance-none w-full" 
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  value={filters.startDate}
+                  onChange={(e) => updateFilter("startDate", e.target.value)}
                 />
                 <CalendarIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none z-10" />
               </div>
@@ -72,8 +83,8 @@ export function DashboardFilters() {
                 <Input 
                   type="date" 
                   className="bg-white/5 border-white/10 text-xs h-10 pl-9 pr-2 appearance-none w-full" 
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                  value={filters.endDate}
+                  onChange={(e) => updateFilter("endDate", e.target.value)}
                 />
                 <CalendarIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none z-10" />
               </div>
@@ -87,8 +98,8 @@ export function DashboardFilters() {
               <Input 
                 placeholder="Ex: #8923" 
                 className="bg-white/5 border-white/10 text-xs h-10 pl-10 w-full" 
-                value={orderNumber}
-                onChange={(e) => setOrderNumber(e.target.value)}
+                value={filters.orderNumber}
+                onChange={(e) => updateFilter("orderNumber", e.target.value)}
               />
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground z-10" />
             </div>
@@ -97,22 +108,22 @@ export function DashboardFilters() {
           {/* Operador - 3 colunas */}
           <div className="space-y-2 lg:col-span-3">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Operador</Label>
-            <Select value={operator} onValueChange={setOperator}>
+            <Select value={filters.operator} onValueChange={(v) => updateFilter("operator", v)}>
               <SelectTrigger className="bg-white/5 border-white/10 text-xs h-10">
                 <SelectValue placeholder="Selecionar todos" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os Operadores</SelectItem>
-                <SelectItem value="jean">JEAN</SelectItem>
-                <SelectItem value="anderson">ANDERSON</SelectItem>
-                <SelectItem value="fernando">FERNANDO</SelectItem>
-                <SelectItem value="vinicius">VINICIUS</SelectItem>
-                <SelectItem value="kayo">KAYO</SelectItem>
-                <SelectItem value="lailson">LAILSON</SelectItem>
-                <SelectItem value="cristovao">CRISTOVÃO</SelectItem>
-                <SelectItem value="amilton">AMILTON</SelectItem>
-                <SelectItem value="henrique">HENRIQUE</SelectItem>
-                <SelectItem value="lilian">LILIAN</SelectItem>
+                <SelectItem value="JEAN">JEAN</SelectItem>
+                <SelectItem value="ANDERSON">ANDERSON</SelectItem>
+                <SelectItem value="FERNANDO">FERNANDO</SelectItem>
+                <SelectItem value="VINICIUS">VINICIUS</SelectItem>
+                <SelectItem value="KAYO">KAYO</SelectItem>
+                <SelectItem value="LAILSON">LAILSON</SelectItem>
+                <SelectItem value="CRISTOVÃO">CRISTOVÃO</SelectItem>
+                <SelectItem value="AMILTON">AMILTON</SelectItem>
+                <SelectItem value="HENRIQUE">HENRIQUE</SelectItem>
+                <SelectItem value="LILIAN">LILIAN</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -120,16 +131,16 @@ export function DashboardFilters() {
           {/* Status - 3 colunas */}
           <div className="space-y-2 lg:col-span-3">
             <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Status do Processo</Label>
-            <Select value={status} onValueChange={setStatus}>
+            <Select value={filters.status} onValueChange={(v) => updateFilter("status", v)}>
               <SelectTrigger className="bg-white/5 border-white/10 text-xs h-10 text-primary font-bold">
                 <SelectValue placeholder="Todos os Status" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os Status</SelectItem>
-                <SelectItem value="pending">Pendente</SelectItem>
-                <SelectItem value="separating">Em Separação</SelectItem>
-                <SelectItem value="completed">Concluído</SelectItem>
-                <SelectItem value="route">Em Rota</SelectItem>
+                <SelectItem value="Pendente">Pendente</SelectItem>
+                <SelectItem value="Em Separação">Em Separação</SelectItem>
+                <SelectItem value="Concluído">Concluído</SelectItem>
+                <SelectItem value="Em Rota">Em Rota</SelectItem>
               </SelectContent>
             </Select>
           </div>

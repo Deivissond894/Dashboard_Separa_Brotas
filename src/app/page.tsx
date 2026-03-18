@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useMemo } from "react"
+import { useState, useMemo } from "react"
 import { KPICard } from "@/components/dashboard/kpi-card"
 import { SalesRanking } from "@/components/dashboard/sales-ranking"
 import { DashboardFilters } from "@/components/dashboard/filters"
@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useCollection, useFirestore } from "@/firebase"
-import { collection, query, orderBy, limit } from "firebase/firestore"
+import { collection, query, orderBy, limit, where, QueryConstraint } from "firebase/firestore"
 import { 
   Package, 
   PackageOpen, 
@@ -22,24 +22,71 @@ import {
 export default function DashboardPage() {
   const db = useFirestore()
 
-  // Referências para coleções reais
-  const pedidosAtivosRef = useMemo(() => db ? collection(db, "pedidosAtivos") : null, [db])
-  const pedidosConfirmadosRef = useMemo(() => db ? collection(db, "pedidosConfirmados") : null, [db])
-  const materiaisNaoEncontradosRef = useMemo(() => db ? collection(db, "materiaisNaoEncontrados") : null, [db])
-  
-  // Consulta para a tabela (últimos 10 registros do relatório)
-  const relatorioPedidosRef = useMemo(() => {
+  // Estado centralizado dos filtros
+  const [filters, setFilters] = useState({
+    startDate: "",
+    endDate: "",
+    orderNumber: "",
+    operator: "all",
+    status: "all"
+  })
+
+  // Função auxiliar para construir constraints de query baseadas nos filtros
+  const getQueryConstraints = (baseConstraints: QueryConstraint[] = []) => {
+    const constraints = [...baseConstraints]
+    
+    if (filters.operator !== "all") {
+      constraints.push(where("operador", "==", filters.operator))
+    }
+    
+    if (filters.status !== "all") {
+      constraints.push(where("status", "==", filters.status))
+    }
+
+    if (filters.startDate) {
+      constraints.push(where("dataHora", ">=", filters.startDate))
+    }
+
+    if (filters.endDate) {
+      // Adicionando o final do dia para a data de término
+      constraints.push(where("dataHora", "<=", filters.endDate + "T23:59:59"))
+    }
+
+    return constraints
+  }
+
+  // Queries Memorizadas para evitar re-renderizações infinitas
+  const pedidosAtivosQuery = useMemo(() => {
     if (!db) return null
-    return query(collection(db, "relatorioPedidos"), orderBy("dataHora", "desc"), limit(10))
-  }, [db])
+    const constraints = getQueryConstraints([where("status", "!=", "Concluído")])
+    return query(collection(db, "pedidosAtivos"), ...constraints)
+  }, [db, filters])
+
+  const pedidosConfirmadosQuery = useMemo(() => {
+    if (!db) return null
+    const constraints = getQueryConstraints([])
+    return query(collection(db, "relatorioPedidos"), ...constraints)
+  }, [db, filters])
+
+  const materiaisNaoEncontradosQuery = useMemo(() => {
+    if (!db) return null
+    const constraints = getQueryConstraints([])
+    return query(collection(db, "materiaisNaoEncontrados"), ...constraints)
+  }, [db, filters])
+  
+  const relatorioPedidosQuery = useMemo(() => {
+    if (!db) return null
+    const constraints = getQueryConstraints([orderBy("dataHora", "desc"), limit(20)])
+    return query(collection(db, "relatorioPedidos"), ...constraints)
+  }, [db, filters])
 
   // Hooks de dados em tempo real
-  const { data: pedidosAtivos, loading: loadingAtivos } = useCollection(pedidosAtivosRef)
-  const { data: pedidosConfirmados, loading: loadingConfirmados } = useCollection(pedidosConfirmadosRef)
-  const { data: relatorioPedidos, loading: loadingRelatorio } = useCollection(relatorioPedidosRef)
-  const { data: materiaisNaoEncontrados, loading: loadingMateriais } = useCollection(materiaisNaoEncontradosRef)
+  const { data: pedidosAtivos, loading: loadingAtivos } = useCollection(pedidosAtivosQuery)
+  const { data: pedidosConfirmados, loading: loadingConfirmados } = useCollection(pedidosConfirmadosQuery)
+  const { data: relatorioPedidos, loading: loadingRelatorio } = useCollection(relatorioPedidosQuery)
+  const { data: materiaisNaoEncontrados, loading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
 
-  // Cálculos baseados no número de documentos nas coleções
+  // Contagens filtradas
   const totalPedidosCount = pedidosConfirmados?.length || 0
   const pedidosAtivosCount = pedidosAtivos?.length || 0
   const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0
@@ -54,7 +101,7 @@ export default function DashboardPage() {
               <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
               <p className="text-muted-foreground text-sm">Gerencie pedidos e monitore o desempenho da equipe em tempo real.</p>
             </div>
-            <DashboardFilters />
+            <DashboardFilters filters={filters} onFilterChange={setFilters} />
           </div>
 
           {/* KPI Row */}
@@ -62,7 +109,7 @@ export default function DashboardPage() {
             <KPICard 
               title="Total de pedidos" 
               value={loadingConfirmados ? <Loader2 className="animate-spin h-6 w-6" /> : totalPedidosCount} 
-              subtitle="Concluídos"
+              subtitle="Filtrados"
               icon={<Package className="w-5 h-5" />}
             />
             <KPICard 
@@ -109,6 +156,8 @@ export default function DashboardPage() {
                     <Input 
                       placeholder="Buscar pedido ou operador..." 
                       className="pl-9 bg-white/5 border-white/10 h-10 text-xs"
+                      value={filters.orderNumber}
+                      onChange={(e) => setFilters(prev => ({ ...prev, orderNumber: e.target.value }))}
                     />
                   </div>
                   <Button className="bg-secondary hover:bg-secondary/80 text-white font-black text-[10px] uppercase tracking-widest h-10 px-6">
@@ -116,8 +165,8 @@ export default function DashboardPage() {
                   </Button>
                 </div>
               </div>
-              <div className="relative z-10">
-                <table className="w-full text-left">
+              <div className="relative z-10 overflow-x-auto">
+                <table className="w-full text-left min-w-[600px]">
                   <thead>
                     <tr className="border-b border-border text-muted-foreground text-[10px] uppercase tracking-wider">
                       <th className="pb-4 font-semibold">PEDIDOS</th>
@@ -149,7 +198,7 @@ export default function DashboardPage() {
                     ))}
                     {!loadingRelatorio && relatorioPedidos?.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado.</td>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado com estes filtros.</td>
                       </tr>
                     )}
                   </tbody>
