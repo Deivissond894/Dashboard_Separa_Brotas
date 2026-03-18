@@ -16,29 +16,30 @@ import {
   Clock, 
   Search, 
   XCircle,
-  CheckCircle,
   Loader2
 } from "lucide-react"
 
 export default function DashboardPage() {
   const db = useFirestore()
 
-  // Referências para coleções
+  // Referências para coleções reais
   const pedidosAtivosRef = useMemo(() => db ? collection(db, "pedidosAtivos") : null, [db])
   const pedidosConfirmadosRef = useMemo(() => db ? collection(db, "pedidosConfirmados") : null, [db])
+  const materiaisNaoEncontradosRef = useMemo(() => db ? collection(db, "materiaisNaoEncontrados") : null, [db])
+  
+  // Consulta para a tabela (últimos 10 registros do relatório)
   const relatorioPedidosRef = useMemo(() => {
     if (!db) return null
     return query(collection(db, "relatorioPedidos"), orderBy("dataHora", "desc"), limit(10))
   }, [db])
-  const materiaisNaoEncontradosRef = useMemo(() => db ? collection(db, "materiaisNaoEncontrados") : null, [db])
 
-  // Hooks de dados
+  // Hooks de dados em tempo real
   const { data: pedidosAtivos, loading: loadingAtivos } = useCollection(pedidosAtivosRef)
   const { data: pedidosConfirmados, loading: loadingConfirmados } = useCollection(pedidosConfirmadosRef)
   const { data: relatorioPedidos, loading: loadingRelatorio } = useCollection(relatorioPedidosRef)
   const { data: materiaisNaoEncontrados, loading: loadingMateriais } = useCollection(materiaisNaoEncontradosRef)
 
-  // Cálculos simplificados (podemos ajustar conforme o schema real)
+  // Cálculos baseados no número de documentos nas coleções
   const totalPedidosCount = pedidosConfirmados?.length || 0
   const pedidosAtivosCount = pedidosAtivos?.length || 0
   const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0
@@ -67,7 +68,7 @@ export default function DashboardPage() {
             <KPICard 
               title="PEDIDOS ATIVOS" 
               value={loadingAtivos ? <Loader2 className="animate-spin h-6 w-6" /> : pedidosAtivosCount} 
-              subtitle="Ativos no momento"
+              subtitle="Em processamento"
               icon={<PackageOpen className="w-5 h-5" />}
             />
             <KPICard 
@@ -78,7 +79,7 @@ export default function DashboardPage() {
               icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
-              title="Pedidos Não Encontrados" 
+              title="Materiais Não Encontrados" 
               value={
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1">
@@ -87,7 +88,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
               } 
-              subtitle="Materiais pendentes"
+              subtitle="Pendências de estoque"
               icon={<Search className="w-5 h-5" />}
             />
           </div>
@@ -136,13 +137,17 @@ export default function DashboardPage() {
                       <tr key={order.id || idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
                         <td className="py-4 font-bold text-sm text-primary">{order.id || "N/A"}</td>
                         <td className="py-4 text-sm font-medium text-white">{order.operador || "S/O"}</td>
-                        <td className="py-4 text-sm text-muted-foreground">{order.dataHora || "---"}</td>
-                        <td className="py-4 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {order.status || "Pendente"}
+                        <td className="py-4 text-sm text-muted-foreground">
+                          {order.dataHora ? new Date(order.dataHora).toLocaleString('pt-BR') : "---"}
+                        </td>
+                        <td className="py-4 text-right">
+                          <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 text-muted-foreground uppercase tracking-widest">
+                            {order.status || "Pendente"}
+                          </span>
                         </td>
                       </tr>
                     ))}
-                    {relatorioPedidos?.length === 0 && (
+                    {!loadingRelatorio && relatorioPedidos?.length === 0 && (
                       <tr>
                         <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado.</td>
                       </tr>
