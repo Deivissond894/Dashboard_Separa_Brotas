@@ -40,7 +40,7 @@ export default function DashboardPage() {
       if (dataHora instanceof Timestamp) {
         return dataHora.toDate().toLocaleString('pt-BR')
       }
-      // Verifica se é um objeto com segundos (formato comum do Firestore)
+      // Verifica se é um objeto com segundos (formato comum do Firestore quando convertido pra JSON)
       if (dataHora && typeof dataHora === 'object' && 'seconds' in dataHora) {
         return new Date(dataHora.seconds * 1000).toLocaleString('pt-BR')
       }
@@ -100,8 +100,8 @@ export default function DashboardPage() {
   
   const relatorioPedidosQuery = useMemo(() => {
     if (!db) return null
-    // Evitamos orderBy por dataHora se o campo não existir em todos os docs para não ocultar registros
-    const hasDateFilter = filters.startDate || filters.endDate
+    // Evitamos orderBy por dataHora se o campo não existir em todos os docs para não ocultar registros no Firestore
+    const hasDateFilter = !!(filters.startDate || filters.endDate)
     const constraints = getQueryConstraints(hasDateFilter ? [orderBy("dataHora", "desc")] : [])
     return query(collection(db, "relatorioPedidos"), ...constraints, limit(50))
   }, [db, filters])
