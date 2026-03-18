@@ -1,28 +1,42 @@
+
 "use client"
 
+import { useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Trophy, Medal, Award } from "lucide-react"
+import { Trophy, Award, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-
-const sellers = [
-  { rank: 1, name: "JEAN", value: "32 min" },
-  { rank: 2, name: "ANDERSON", value: "35 min" },
-  { rank: 3, name: "FERNANDO", value: "38 min" },
-  { rank: 4, name: "VINICIUS", value: "41 min" },
-  { rank: 5, name: "KAYO", value: "44 min" },
-  { rank: 6, name: "LAILSON", value: "47 min" },
-  { rank: 7, name: "CRISTOVÃO", value: "50 min" },
-]
+import { useCollection, useFirestore } from "@/firebase"
+import { collection, query, orderBy } from "firebase/firestore"
 
 export function SalesRanking() {
-  const topThree = [
-    sellers[1], // 2nd
-    sellers[0], // 1st
-    sellers[2], // 3rd
-  ]
+  const db = useFirestore()
+  const rankingRef = useMemo(() => {
+    if (!db) return null
+    return query(collection(db, "ranking"), orderBy("rank", "asc"))
+  }, [db])
 
-  const rest = sellers.slice(3)
+  const { data: sellers, loading } = useCollection(rankingRef)
+
+  // Se não houver dados ou estiver carregando, mostramos um estado inicial ou loader
+  if (loading) {
+    return (
+      <Card className="bg-card/30 backdrop-blur-md border-white/5 shadow-2xl h-96 flex items-center justify-center">
+        <Loader2 className="animate-spin h-12 w-12 text-primary" />
+      </Card>
+    )
+  }
+
+  // Fallback para nomes de operadores se a coleção estiver vazia
+  const displaySellers = sellers && sellers.length > 0 ? sellers : []
+
+  const topThree = [
+    displaySellers[1], // 2nd
+    displaySellers[0], // 1st
+    displaySellers[2], // 3rd
+  ].filter(Boolean)
+
+  const rest = displaySellers.slice(3)
 
   return (
     <Card className="bg-card/30 backdrop-blur-md border-white/5 shadow-2xl h-full flex flex-col">
@@ -32,13 +46,13 @@ export function SalesRanking() {
       <CardContent className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-8">
         {/* Pódio Section */}
         <div className="lg:col-span-5 flex items-end justify-center gap-2 pt-8 sm:pt-12">
-          {topThree.map((seller, idx) => {
+          {topThree.map((seller: any, idx) => {
             const isFirst = seller.rank === 1
             const isSecond = seller.rank === 2
             const isThird = seller.rank === 3
 
             return (
-              <div key={seller.rank} className="flex flex-col items-center flex-1 max-w-[140px] group">
+              <div key={seller.id || idx} className="flex flex-col items-center flex-1 max-w-[140px] group">
                 <div className="relative mb-4">
                   <Avatar className={cn(
                     "border-4 transition-all duration-500",
@@ -52,7 +66,7 @@ export function SalesRanking() {
                       isSecond ? "text-2xl sm:text-4xl" : 
                       "text-xl sm:text-3xl"
                     )}>
-                      {seller.name.charAt(0).toUpperCase()}
+                      {seller.name?.charAt(0).toUpperCase() || "?"}
                     </AvatarFallback>
                   </Avatar>
                   <div className={cn(
@@ -68,7 +82,7 @@ export function SalesRanking() {
                 <p className={cn(
                   "font-black text-white mb-0.5 text-center whitespace-nowrap",
                   isFirst ? "text-sm sm:text-lg" : "text-xs sm:text-sm"
-                )}>{seller.value}</p>
+                )}>{seller.value || "--"}</p>
                 <p className="text-[9px] sm:text-[11px] text-muted-foreground mb-3 text-center line-clamp-1 px-1">{seller.name}</p>
 
                 <div className={cn(
@@ -103,21 +117,21 @@ export function SalesRanking() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {rest.map((seller) => (
-                  <tr key={seller.rank} className="hover:bg-white/10 transition-all duration-200 group">
+                {rest.map((seller: any) => (
+                  <tr key={seller.id || seller.rank} className="hover:bg-white/10 transition-all duration-200 group">
                     <td className="px-4 sm:px-6 py-3.5 text-sm font-bold text-muted-foreground/60 group-hover:text-white">#{seller.rank}</td>
                     <td className="px-4 sm:px-6 py-3.5">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10 border border-white/10 group-hover:border-primary/50 transition-colors">
                           <AvatarFallback className="bg-white/10 text-white text-xl font-black">
-                            {seller.name.charAt(0).toUpperCase()}
+                            {seller.name?.charAt(0).toUpperCase() || "?"}
                           </AvatarFallback>
                         </Avatar>
                         <span className="text-sm font-semibold text-white group-hover:text-primary transition-colors">{seller.name}</span>
                       </div>
                     </td>
                     <td className="px-4 sm:px-6 py-3.5 text-sm sm:text-base font-black text-primary text-right tabular-nums">
-                      {seller.value}
+                      {seller.value || "--"}
                     </td>
                   </tr>
                 ))}

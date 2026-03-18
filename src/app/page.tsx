@@ -1,22 +1,48 @@
+
 "use client"
 
+import { useMemo } from "react"
 import { KPICard } from "@/components/dashboard/kpi-card"
 import { SalesRanking } from "@/components/dashboard/sales-ranking"
 import { DashboardFilters } from "@/components/dashboard/filters"
-import { kpiData } from "@/lib/mock-data"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { useCollection, useFirestore } from "@/firebase"
+import { collection, query, orderBy, limit } from "firebase/firestore"
 import { 
   Package, 
   PackageOpen, 
   Clock, 
   Search, 
   XCircle,
-  CheckCircle
+  CheckCircle,
+  Loader2
 } from "lucide-react"
 
 export default function DashboardPage() {
+  const db = useFirestore()
+
+  // Referências para coleções
+  const pedidosAtivosRef = useMemo(() => db ? collection(db, "pedidosAtivos") : null, [db])
+  const pedidosConfirmadosRef = useMemo(() => db ? collection(db, "pedidosConfirmados") : null, [db])
+  const relatorioPedidosRef = useMemo(() => {
+    if (!db) return null
+    return query(collection(db, "relatorioPedidos"), orderBy("dataHora", "desc"), limit(10))
+  }, [db])
+  const materiaisNaoEncontradosRef = useMemo(() => db ? collection(db, "materiaisNaoEncontrados") : null, [db])
+
+  // Hooks de dados
+  const { data: pedidosAtivos, loading: loadingAtivos } = useCollection(pedidosAtivosRef)
+  const { data: pedidosConfirmados, loading: loadingConfirmados } = useCollection(pedidosConfirmadosRef)
+  const { data: relatorioPedidos, loading: loadingRelatorio } = useCollection(relatorioPedidosRef)
+  const { data: materiaisNaoEncontrados, loading: loadingMateriais } = useCollection(materiaisNaoEncontradosRef)
+
+  // Cálculos simplificados (podemos ajustar conforme o schema real)
+  const totalPedidosCount = pedidosConfirmados?.length || 0
+  const pedidosAtivosCount = pedidosAtivos?.length || 0
+  const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0
+
   return (
     <div className="flex min-h-screen bg-background w-full text-foreground">
       <main className="flex-1 flex flex-col w-full">
@@ -34,14 +60,13 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <KPICard 
               title="Total de pedidos" 
-              value={kpiData.deals.total} 
-              trend={kpiData.deals.trend}
-              subtitle="vs mês anterior"
+              value={loadingConfirmados ? <Loader2 className="animate-spin h-6 w-6" /> : totalPedidosCount} 
+              subtitle="Concluídos"
               icon={<Package className="w-5 h-5" />}
             />
             <KPICard 
               title="PEDIDOS ATIVOS" 
-              value={kpiData.deals.open} 
+              value={loadingAtivos ? <Loader2 className="animate-spin h-6 w-6" /> : pedidosAtivosCount} 
               subtitle="Ativos no momento"
               icon={<PackageOpen className="w-5 h-5" />}
             />
@@ -53,21 +78,16 @@ export default function DashboardPage() {
               icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
-              title="Pedidos Não Encontrados VS Encontrados" 
+              title="Pedidos Não Encontrados" 
               value={
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1">
                     <XCircle className="w-4 h-4 text-destructive" />
-                    <span className="text-destructive">122</span>
-                  </div>
-                  <span className="text-muted-foreground font-light">/</span>
-                  <div className="flex items-center gap-1">
-                    <CheckCircle className="w-4 h-4 text-secondary" />
-                    <span className="text-secondary">2</span>
+                    <span className="text-destructive">{loadingMateriais ? "..." : materiaisNaoEncontradosCount}</span>
                   </div>
                 </div>
               } 
-              subtitle="Pedidos que foram encontrados após ter indicado como não encontrado"
+              subtitle="Materiais pendentes"
               icon={<Search className="w-5 h-5" />}
             />
           </div>
@@ -106,21 +126,27 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {[
-                      { id: "#8923", operator: "JEAN", datetime: "22/05/2024 14:30", status: "Em Separação" },
-                      { id: "#8924", operator: "ANDERSON", datetime: "22/05/2024 14:45", status: "Concluído" },
-                      { id: "#8925", operator: "FERNANDO", datetime: "22/05/2024 15:00", status: "Pendente" },
-                      { id: "#8926", operator: "VINICIUS", datetime: "22/05/2024 15:15", status: "Em Rota" },
-                    ].map((order, idx) => (
-                      <tr key={idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
-                        <td className="py-4 font-bold text-sm text-primary">{order.id}</td>
-                        <td className="py-4 text-sm font-medium text-white">{order.operator}</td>
-                        <td className="py-4 text-sm text-muted-foreground">{order.datetime}</td>
+                    {loadingRelatorio ? (
+                      <tr>
+                        <td colSpan={4} className="py-8 text-center">
+                          <Loader2 className="animate-spin h-8 w-8 mx-auto text-primary" />
+                        </td>
+                      </tr>
+                    ) : relatorioPedidos?.map((order: any, idx) => (
+                      <tr key={order.id || idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
+                        <td className="py-4 font-bold text-sm text-primary">{order.id || "N/A"}</td>
+                        <td className="py-4 text-sm font-medium text-white">{order.operador || "S/O"}</td>
+                        <td className="py-4 text-sm text-muted-foreground">{order.dataHora || "---"}</td>
                         <td className="py-4 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          {order.status}
+                          {order.status || "Pendente"}
                         </td>
                       </tr>
                     ))}
+                    {relatorioPedidos?.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado.</td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

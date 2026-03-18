@@ -1,0 +1,72 @@
+
+{
+  "entities": {
+    "PedidoAtivo": {
+      "title": "Pedido Ativo",
+      "description": "Representa um pedido que está sendo processado no momento.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "operador": { "type": "string" },
+        "dataHora": { "type": "string", "format": "date-time" },
+        "status": { "type": "string" }
+      }
+    },
+    "PedidoConfirmado": {
+      "title": "Pedido Confirmado",
+      "description": "Representa um pedido que já foi concluído.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "operador": { "type": "string" },
+        "dataHora": { "type": "string", "format": "date-time" },
+        "status": { "type": "string" }
+      }
+    },
+    "RankingOperador": {
+      "title": "Ranking de Operador",
+      "description": "Dados de desempenho de um operador.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "value": { "type": "string" },
+        "rank": { "type": "number" }
+      }
+    },
+    "MaterialNaoEncontrado": {
+      "title": "Material Não Encontrado",
+      "description": "Registro de materiais que não foram encontrados durante a separação.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "operador": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/pedidosAtivos/{id}": {
+      "schema": "PedidoAtivo",
+      "description": "Coleção de pedidos em processamento."
+    },
+    "/pedidosConfirmados/{id}": {
+      "schema": "PedidoConfirmado",
+      "description": "Coleção de pedidos concluídos."
+    },
+    "/ranking/{id}": {
+      "schema": "RankingOperador",
+      "description": "Estatísticas de desempenho dos operadores."
+    },
+    "/materiaisNaoEncontrados/{id}": {
+      "schema": "MaterialNaoEncontrado",
+      "description": "Registros de falhas na localização de materiais."
+    },
+    "/relatorioPedidos/{id}": {
+      "schema": "PedidoConfirmado",
+      "description": "Histórico geral de pedidos para relatórios."
+    }
+  }
+}
