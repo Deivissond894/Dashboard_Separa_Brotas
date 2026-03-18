@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useCollection, useFirestore } from "@/firebase"
-import { collection, query, orderBy, limit, where, QueryConstraint } from "firebase/firestore"
+import { collection, query, orderBy, limit, where, QueryConstraint, Timestamp } from "firebase/firestore"
 import { 
   Package, 
   PackageOpen, 
@@ -30,6 +30,26 @@ export default function DashboardPage() {
     operator: "all",
     status: "all"
   })
+
+  // Função auxiliar para formatar a data exibida na tabela
+  const formatTableDate = (dataHora: any) => {
+    if (!dataHora) return <span className="italic text-muted-foreground/40">Data não informada</span>
+
+    try {
+      // Verifica se é um Timestamp do Firebase
+      if (dataHora instanceof Timestamp) {
+        return dataHora.toDate().toLocaleString('pt-BR')
+      }
+      // Verifica se é um objeto com segundos (formato comum do Firestore)
+      if (dataHora && typeof dataHora === 'object' && 'seconds' in dataHora) {
+        return new Date(dataHora.seconds * 1000).toLocaleString('pt-BR')
+      }
+      // Tenta tratar como string ISO
+      return new Date(dataHora).toLocaleString('pt-BR')
+    } catch (e) {
+      return <span className="text-destructive/60">Formato inválido</span>
+    }
+  }
 
   // Função auxiliar para construir constraints de query baseadas nos filtros
   const getQueryConstraints = (baseConstraints: QueryConstraint[] = []) => {
@@ -53,7 +73,6 @@ export default function DashboardPage() {
     }
 
     if (filters.orderNumber) {
-      // Nota: Filtros de busca por ID exato ou prefixo no Firestore
       constraints.push(where("id", "==", filters.orderNumber))
     }
 
@@ -63,7 +82,6 @@ export default function DashboardPage() {
   // Queries Memorizadas
   const pedidosAtivosQuery = useMemo(() => {
     if (!db) return null
-    // Se não houver filtros de data, traz tudo que não está concluído
     const constraints = getQueryConstraints([where("status", "!=", "Concluído")])
     return query(collection(db, "pedidosAtivos"), ...constraints)
   }, [db, filters])
@@ -82,8 +100,7 @@ export default function DashboardPage() {
   
   const relatorioPedidosQuery = useMemo(() => {
     if (!db) return null
-    // Ordenação por dataHora só funciona se o campo existir em todos os docs retornados
-    // Para evitar erros de índice, vamos remover o orderBy se houver risco de dados faltantes
+    // Evitamos orderBy por dataHora se o campo não existir em todos os docs para não ocultar registros
     const hasDateFilter = filters.startDate || filters.endDate
     const constraints = getQueryConstraints(hasDateFilter ? [orderBy("dataHora", "desc")] : [])
     return query(collection(db, "relatorioPedidos"), ...constraints, limit(50))
@@ -192,11 +209,7 @@ export default function DashboardPage() {
                         <td className="py-4 font-bold text-sm text-primary">{order.id || "N/A"}</td>
                         <td className="py-4 text-sm font-medium text-white">{order.operador || "S/O"}</td>
                         <td className="py-4 text-sm text-muted-foreground">
-                          {order.dataHora ? (
-                            new Date(order.dataHora).toLocaleString('pt-BR')
-                          ) : (
-                            <span className="italic text-muted-foreground/40">Data não informada</span>
-                          )}
+                          {formatTableDate(order.dataHora)}
                         </td>
                         <td className="py-4 text-right">
                           <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 text-muted-foreground uppercase tracking-widest">
