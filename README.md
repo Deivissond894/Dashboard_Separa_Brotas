@@ -20,34 +20,32 @@ Este é um Dashboard profissional desenvolvido com **Next.js 15**, **Tailwind CS
 - [Lucide React](https://lucide.dev/) (Ícones)
 - [Recharts](https://recharts.org/) (Gráficos)
 
-## 📦 Como subir para o GitHub
+## 📦 Como subir para o GitHub (Usando seu Token)
 
 Execute os seguintes comandos no seu terminal:
 
-1. Inicie o repositório git:
+1. **Inicie o repositório:**
    ```bash
    git init
    ```
-2. Adicione a origem remota:
-   ```bash
-   git remote add origin https://github.com/Deivissond894/Dashboard_Separa_Brotas.git
-   ```
-3. Adicione todos os arquivos:
+2. **Adicione os arquivos:**
    ```bash
    git add .
    ```
-4. Faça o primeiro commit:
+3. **Crie o primeiro commit:**
    ```bash
    git commit -m "Initial commit: Dashboard operacional com Firebase"
    ```
-5. Defina a branch principal:
+4. **Conecte ao GitHub:**
    ```bash
-   git branch -M main
+   git remote add origin https://github.com/Deivissond894/Dashboard_Separa_Brotas.git
    ```
-6. Envie para o GitHub:
+5. **Envie para a nuvem:**
    ```bash
    git push -u origin main
    ```
+
+> **Importante:** Quando o terminal solicitar a **Password**, use o seu **Personal Access Token (PAT)** que você gerou no GitHub.
 
 ---
 Desenvolvido com suporte do Firebase Studio AI.
