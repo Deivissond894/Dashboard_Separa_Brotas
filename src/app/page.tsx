@@ -12,13 +12,10 @@ import { useCollection, useFirestore } from "@/firebase"
 import { 
   collection, 
   query, 
-  orderBy, 
   limit, 
   where, 
   QueryConstraint, 
-  Timestamp,
-  addDoc,
-  serverTimestamp 
+  Timestamp
 } from "firebase/firestore"
 import { 
   Package, 
@@ -26,10 +23,8 @@ import {
   Clock, 
   Search, 
   XCircle,
-  Loader2,
-  Plus
+  Loader2
 } from "lucide-react"
-import { toast } from "@/hooks/use-toast"
 
 export default function DashboardPage() {
   const db = useFirestore()
@@ -67,28 +62,6 @@ export default function DashboardPage() {
       return <span className="text-destructive/60">Formato inválido</span>
     } catch (e) {
       return <span className="text-destructive/60">Erro ao ler data</span>
-    }
-  }
-
-  // Função para criar um pedido de teste usando o horário automático do servidor
-  const handleSimulateNewOrder = async () => {
-    if (!db) return
-    
-    try {
-      // O serverTimestamp() diz ao Firebase: "grave a hora que esse documento chegar aí"
-      await addDoc(collection(db, "pedidosAtivos"), {
-        operador: "JEAN",
-        status: "Pendente",
-        dataHora: serverTimestamp(), // Data automática do servidor
-        id: `#${Math.floor(1000 + Math.random() * 9000)}`
-      })
-      
-      toast({
-        title: "Pedido Simulado",
-        description: "O Firebase gravou o horário exato da chegada automaticamente.",
-      })
-    } catch (error) {
-      console.error("Erro ao criar pedido:", error)
     }
   }
 
@@ -140,7 +113,6 @@ export default function DashboardPage() {
   
   const relatorioPedidosQuery = useMemo(() => {
     if (!db) return null
-    const hasAnyFilter = filters.startDate || filters.endDate || filters.operator !== "all" || filters.status !== "all" || filters.orderNumber
     const constraints = getQueryConstraints([])
     return query(collection(db, "relatorioPedidos"), ...constraints, limit(50))
   }, [db, filters])
@@ -166,13 +138,6 @@ export default function DashboardPage() {
                 <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
                 <p className="text-muted-foreground text-sm">Gerencie pedidos e monitore o desempenho da equipe em tempo real.</p>
               </div>
-              <Button 
-                onClick={handleSimulateNewOrder}
-                className="bg-primary text-primary-foreground font-black text-xs uppercase tracking-widest px-6"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Simular Pedido
-              </Button>
             </div>
             <DashboardFilters filters={filters} onFilterChange={setFilters} />
           </div>
