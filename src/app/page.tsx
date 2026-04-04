@@ -8,15 +8,14 @@ import { DashboardFilters } from "@/components/dashboard/filters"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { useCollection, useFirestore } from "@/firebase"
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { 
   collection, 
   query, 
   limit, 
   where, 
   QueryConstraint, 
-  Timestamp,
-  orderBy
+  Timestamp
 } from "firebase/firestore"
 import { 
   Package, 
@@ -39,7 +38,7 @@ export default function DashboardPage() {
     status: "all"
   })
 
-  // Função para formatar a data vinda do Firebase
+  // Função para formatar a data vinda do Firebase (Timestamp, Number ou ISO String)
   const formatTableDate = (val: any) => {
     if (val === undefined || val === null) return <span className="italic text-muted-foreground/40">Data não informada</span>
 
@@ -49,7 +48,9 @@ export default function DashboardPage() {
       }
       
       if (typeof val === 'number') {
-        return new Date(val).toLocaleString('pt-BR')
+        // Se for um timestamp unix em segundos (comum em sistemas legados)
+        const date = val < 10000000000 ? new Date(val * 1000) : new Date(val)
+        return date.toLocaleString('pt-BR')
       }
 
       if (val && typeof val === 'object' && 'seconds' in val) {
@@ -76,48 +77,41 @@ export default function DashboardPage() {
       constraints.push(where("operador", "==", filters.operator))
     }
     
-    // Filtro por número do pedido (Campo: pedido)
+    // Filtro por número do pedido (Campo: Pedido - conforme solicitado)
     if (filters.orderNumber) {
-      constraints.push(where("pedido", "==", filters.orderNumber))
+      constraints.push(where("Pedido", "==", filters.orderNumber))
     }
-
-    // Nota: Filtros de data requerem que o campo 'data' (number) seja convertido 
-    // ou filtrado por range se houver índice composto.
     
     return constraints
   }
 
-  // Queries Memorizadas
-  const pedidosAtivosQuery = useMemo(() => {
+  // Queries Memorizadas com useMemoFirebase (Obrigatório para evitar erros de renderização)
+  const pedidosAtivosQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "pedidosAtivos"))
   }, [db])
 
-  const materiaisNaoEncontradosQuery = useMemo(() => {
+  const materiaisNaoEncontradosQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "materiaisNaoEncontrados"))
   }, [db])
   
-  // Rastreamento usando a coleção relatorioPedidos conforme imagem
-  const trackerQuery = useMemo(() => {
+  const trackerQuery = useMemoFirebase(() => {
     if (!db) return null
     const constraints = getQueryConstraints()
-    
-    // Se houver filtros específicos, aplicamos. Caso contrário, trazemos os mais recentes.
-    // Importante: Ordenação por 'data' exige que todos os documentos tenham o campo.
     return query(
       collection(db, "relatorioPedidos"), 
       ...constraints,
       limit(100)
     )
-  }, [db, filters])
+  }, [db, filters.operator, filters.orderNumber])
 
   // Hooks de dados
-  const { data: pedidosAtivos, loading: loadingAtivos } = useCollection(pedidosAtivosQuery)
-  const { data: trackerData, loading: loadingTracker } = useCollection(trackerQuery)
-  const { data: materiaisNaoEncontrados, loading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
+  const { data: pedidosAtivos, isLoading: loadingAtivos } = useCollection(pedidosAtivosQuery)
+  const { data: trackerData, isLoading: loadingTracker } = useCollection(trackerQuery)
+  const { data: materiaisNaoEncontrados, isLoading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
 
-  // Contagens dinâmicas baseadas na coleção principal (relatorioPedidos)
+  // Contagens dinâmicas
   const totalPedidosCount = trackerData?.length || 0
   const pedidosAtivosCount = pedidosAtivos?.length || 0
   const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0
@@ -130,7 +124,7 @@ export default function DashboardPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
-                <p className="text-muted-foreground text-sm">Monitoramento real da coleção: relatorioPedidos.</p>
+                <p className="text-muted-foreground text-sm">Monitoramento em tempo real do novo banco de dados.</p>
               </div>
             </div>
             <DashboardFilters filters={filters} onFilterChange={setFilters} />
@@ -205,21 +199,21 @@ export default function DashboardPage() {
                       </tr>
                     ) : trackerData?.map((order: any, idx) => (
                       <tr key={order.id || idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
-                        <td className="py-4 font-bold text-sm text-primary">{order.pedido || "N/A"}</td>
+                        <td className="py-4 font-bold text-sm text-primary">{order.Pedido || order.pedido || "N/A"}</td>
                         <td className="py-4 text-sm font-medium text-white">{order.operador || "S/O"}</td>
                         <td className="py-4 text-sm text-muted-foreground">
-                          {formatTableDate(order.data)}
+                          {formatTableDate(order.data || order.dataHora)}
                         </td>
                         <td className="py-4 text-right">
                           <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 text-muted-foreground uppercase tracking-widest">
-                            {order.tipo || "---"}
+                            {order.tipo || "Geral"}
                           </span>
                         </td>
                       </tr>
                     ))}
                     {!loadingTracker && trackerData?.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado na coleção relatorioPedidos.</td>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado.</td>
                       </tr>
                     )}
                   </tbody>

@@ -1,24 +1,23 @@
 
 "use client"
 
-import { useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Trophy, Award, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useCollection, useFirestore } from "@/firebase"
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy } from "firebase/firestore"
 
 export function SalesRanking() {
   const db = useFirestore()
-  const rankingRef = useMemo(() => {
+  
+  const rankingRef = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "ranking"), orderBy("rank", "asc"))
   }, [db])
 
-  const { data: sellers, loading } = useCollection(rankingRef)
+  const { data: sellers, isLoading: loading } = useCollection(rankingRef)
 
-  // Se não houver dados ou estiver carregando, mostramos um estado inicial ou loader
   if (loading) {
     return (
       <Card className="bg-card/30 backdrop-blur-md border-white/5 shadow-2xl h-96 flex items-center justify-center">
@@ -27,8 +26,11 @@ export function SalesRanking() {
     )
   }
 
-  // Fallback para nomes de operadores se a coleção estiver vazia
   const displaySellers = sellers && sellers.length > 0 ? sellers : []
+
+  if (displaySellers.length === 0) {
+    return null; // Não exibe se não houver dados de ranking
+  }
 
   const topThree = [
     displaySellers[1], // 2nd
@@ -44,7 +46,6 @@ export function SalesRanking() {
         <CardTitle className="text-xl font-bold uppercase tracking-tight text-white">Desempenho Por Operador</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-8">
-        {/* Pódio Section */}
         <div className="lg:col-span-5 flex items-end justify-center gap-2 pt-8 sm:pt-12">
           {topThree.map((seller: any, idx) => {
             const isFirst = seller.rank === 1
@@ -105,7 +106,6 @@ export function SalesRanking() {
           })}
         </div>
 
-        {/* Tabela Section */}
         <div className="lg:col-span-7 flex flex-col">
           <div className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm flex-1">
             <table className="w-full text-left border-collapse">

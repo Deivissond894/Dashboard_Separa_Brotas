@@ -1,8 +1,8 @@
 export const firebaseConfig = {
-  "projectId": "separa-brotas",
-  "appId": "1:750902488503:web:b85100b4c8eb6e872e0c32",
-  "apiKey": "AIzaSyCNSZBX2dfNw5wSOq_aOFP6mZFa-XRh8Dw",
-  "authDomain": "separa-brotas.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "750902488503"
+  apiKey: "AIzaSyCpSaeNpSLI7Iw3UFTzfzjspwXd2ClmmOQ",
+  authDomain: "relatorio-screen.firebaseapp.com",
+  projectId: "relatorio-screen",
+  storageBucket: "relatorio-screen.firebasestorage.app",
+  messagingSenderId: "454303395855",
+  appId: "1:454303395855:web:a106b8f84ce1213260b37a"
 };
