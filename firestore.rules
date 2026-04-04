@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CORE PHILOSOPHY
+     * This ruleset implements a strict ownership-based security model. Access to business data 
+     * (Clients and Deals) is partitioned by User ID within the document path, ensuring users 
+     * can only access their own data. Global configuration (Sales Stages) is read-only for 
+     * authenticated users and restricted to administrators for modifications.
+     *
+     * DATA STRUCTURE
+     * - /salesStages/{id}: Global pipeline configuration.
+     * - /users/{userId}/clients/{id}: User-specific client database.
+     * - /users/{userId}/clients/{id}/deals/{id}: Deals nested under specific clients and users.
+     * - /roles_admin/{userId}: Administrative role registry.
+     *
+     * KEY SECURITY DECISIONS
+     * 1. Path-Based Authorization: The primary security barrier is the {userId} variable in 
+     *    the document path, matched against the authenticated user's UID.
+     * 2. DBAC (Database Access Control): Instead of complex custom claims, administrative 
+     *    privileges are verified by checking for the existence of a document in the 
+     *    '/roles_admin' collection.
+     * 3. Denormalization for Authorization: While the path provides the primary check, 
+     *    the system logic assumes data consistency where IDs are stored within the documents 
+     *    to allow for secure creation and integrity.
+     * 4. Prototyping Flexibility: Rules enforce WHO can write but do not strictly validate 
+     *    the internal object schema (types/required fields) to allow for rapid iteration.
+     */
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user matches the provided ID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks if the user is an owner and the document exists (for update/delete). */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /** @description Checks if the authenticated user has administrative privileges. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Global collection for sales stages. Read-only for users, writeable by admins.
+     * @path /salesStages/{salesStageId}
+     * @allow (get) Any signed-in user.
+     * @deny (create) Any non-admin user.
+     * @principle Segregates global config from user data and applies role-based write access.
+     */
+    match /salesStages/{salesStageId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Stores client information organized per user.
+     * @path /users/{userId}/clients/{clientId}
+     * @allow (create) Authenticated user 'abc' creating a client under /users/abc/...
+     * @deny (list) User 'abc' trying to list clients under /users/xyz/...
+     * @principle Enforces path-based ownership and ensures ID consistency on creation.
+     */
+    match /users/{userId}/clients/{clientId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == clientId;
+      allow update, delete: if isExistingOwner(userId);
+
+      /**
+       * @description Stores sales deals associated with a specific client and user.
+       * @path /users/{userId}/clients/{clientId}/deals/{dealId}
+       * @allow (update) Owner of the parent path updating an existing deal.
+       * @deny (create) Creating a deal with an ID that doesn't match the path ID.
+       * @principle Deeply nested ownership verification using path variables.
+       */
+      match /deals/{dealId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.id == dealId;
+        allow update, delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Registry for administrative users.
+     * @path /roles_admin/{userId}
+     * @allow (get) Any signed-in user (to check their own or others' status).
+     * @deny (create/update/delete) All users via API. Roles should be managed via Console or Admin SDK.
+     * @principle Provides a lookup source for elevated permissions (DBAC).
+     */
+    match /roles_admin/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

@@ -1,69 +1,234 @@
-
 {
   "entities": {
-    "RelatorioPedido": {
-      "title": "Relatório de Pedido",
-      "description": "Dados principais de um pedido no relatório geral.",
+    "Client": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Client",
       "type": "object",
+      "description": "Represents a client or account with whom sales deals are conducted, providing context for each deal.",
       "properties": {
-        "pedido": { "type": "string", "description": "Número do pedido" },
-        "operador": { "type": "string", "description": "Nome do operador responsável" },
-        "data": { "type": "number", "description": "Timestamp epoch do pedido" },
-        "tipo": { "type": "string", "description": "Tipo do processo (ex: n1)" }
-      }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Client entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the client or organization."
+        },
+        "industry": {
+          "type": "string",
+          "description": "The industry in which the client operates."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The primary email address for contacting the client.",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "The primary phone number for contacting the client."
+        },
+        "website": {
+          "type": "string",
+          "description": "The official website URL of the client.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
     },
-    "EventoBipe": {
-      "title": "Evento de Bipe",
-      "description": "Registro de bipe de mercadoria capturado pelo sistema.",
+    "SalesStage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SalesStage",
       "type": "object",
+      "description": "Defines a specific stage within the sales pipeline, indicating the progression and status of a deal.",
       "properties": {
-        "codigo": { "type": "string", "description": "Número do pedido" },
-        "origem": { "type": "string", "description": "Origem ou setor do bipe" },
-        "status": { "type": "string", "description": "Status do processamento" },
-        "timestamp": { "type": "number", "description": "Data e hora em formato epoch" }
-      }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SalesStage entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The descriptive name of the sales stage (e.g., 'Qualification', 'Proposal', 'Closed Won')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed explanation of what this sales stage entails and its objectives."
+        },
+        "order": {
+          "type": "number",
+          "description": "The sequential order of this stage in the sales pipeline, used for funnel visualization."
+        },
+        "isClosed": {
+          "type": "boolean",
+          "description": "Indicates if this stage represents a final, closed deal (either won or lost)."
+        },
+        "isWon": {
+          "type": "boolean",
+          "description": "Indicates if this stage signifies a deal that was successfully won."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "order",
+        "isClosed",
+        "isWon"
+      ]
     },
-    "PedidoAtivo": {
-      "title": "Pedido Ativo",
-      "description": "Representa um pedido que está sendo processado no momento.",
+    "Deal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Deal",
       "type": "object",
+      "description": "Represents a potential sales opportunity or a closed deal with a specific client, tracking its value and progress.",
       "properties": {
-        "id": { "type": "string" },
-        "operador": { "type": "string" },
-        "dataHora": { "type": "string", "format": "date-time" },
-        "status": { "type": "string" }
-      }
-    },
-    "RankingOperador": {
-      "title": "Ranking de Operador",
-      "description": "Dados de desempenho de um operador.",
-      "type": "object",
-      "properties": {
-        "name": { "type": "string" },
-        "value": { "type": "string" },
-        "rank": { "type": "number" }
-      }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Deal entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "A descriptive name for the sales deal, typically indicating the product/service and client."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed notes or description about the deal, including specific requirements or terms."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The total monetary value or estimated value of the deal."
+        },
+        "expectedCloseDate": {
+          "type": "string",
+          "description": "The anticipated date by which the deal is expected to close.",
+          "format": "date-time"
+        },
+        "closeDate": {
+          "type": "string",
+          "description": "The actual date the deal was closed (won or lost), if applicable.",
+          "format": "date-time"
+        },
+        "creationDate": {
+          "type": "string",
+          "description": "The date and time when the deal was initially created.",
+          "format": "date-time"
+        },
+        "lastUpdatedDate": {
+          "type": "string",
+          "description": "The date and time when the deal was last modified or updated.",
+          "format": "date-time"
+        },
+        "winProbability": {
+          "type": "number",
+          "description": "The estimated probability (as a percentage from 0 to 100) of winning this deal."
+        },
+        "currentStageId": {
+          "type": "string",
+          "description": "Reference to the unique identifier of the current SalesStage of the deal. (Relationship: SalesStage 1:N Deal)"
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Reference to the unique identifier of the Client associated with this deal. (Relationship: Client 1:N Deal)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "amount",
+        "expectedCloseDate",
+        "creationDate",
+        "winProbability",
+        "currentStageId",
+        "clientId"
+      ]
     }
   },
   "auth": {
-    "providers": ["google.com"]
+    "providers": [
+      "password",
+      "anonymous"
+    ]
   },
   "firestore": {
-    "/relatorioPedidos/{id}": {
-      "schema": "RelatorioPedido",
-      "description": "Coleção principal de relatórios de pedidos."
-    },
-    "/eventosBipes/{id}": {
-      "schema": "EventoBipe",
-      "description": "Coleção de eventos de bipe em tempo real."
-    },
-    "/pedidosAtivos/{id}": {
-      "schema": "PedidoAtivo",
-      "description": "Coleção de pedidos em processamento."
-    },
-    "/ranking/{id}": {
-      "schema": "RankingOperador",
-      "description": "Estatísticas de desempenho dos operadores."
-    }
+    "structure": [
+      {
+        "path": "/salesStages/{salesStageId}",
+        "definition": {
+          "entityName": "SalesStage",
+          "schema": {
+            "$ref": "#/backend/entities/SalesStage"
+          },
+          "description": "Global collection for defining sales pipeline stages. These are configuration items, generally read-only for all authenticated users and modifiable only by administrators. No authorization denormalization is required as they are global.",
+          "params": [
+            {
+              "name": "salesStageId",
+              "description": "Unique identifier for a specific SalesStage."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/clients/{clientId}",
+        "definition": {
+          "entityName": "Client",
+          "schema": {
+            "$ref": "#/backend/entities/Client"
+          },
+          "description": "Stores client information, organized per user. Each client document is directly owned by the user specified in the path, facilitating path-based authorization. No additional denormalization for `ownerId` is needed as it's implied by `{userId}` in the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns this client."
+            },
+            {
+              "name": "clientId",
+              "description": "Unique identifier for a specific Client."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/clients/{clientId}/deals/{dealId}",
+        "definition": {
+          "entityName": "Deal",
+          "schema": {
+            "$ref": "#/backend/entities/Deal"
+          },
+          "description": "Stores sales deals associated with a specific client and user. Includes denormalized 'ownerId' (matching the '{userId}' in the path) for authorization independence, allowing security rules to verify ownership directly from the deal document without needing to access parent documents.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns this deal (and its parent client)."
+            },
+            {
+              "name": "clientId",
+              "description": "The unique ID of the client associated with this deal."
+            },
+            {
+              "name": "dealId",
+              "description": "Unique identifier for a specific Deal."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Manages administrative roles. A document exists here if the corresponding user ID (`userId`) is an administrator. Used for DBAC to grant elevated permissions, e.g., for managing global configurations like SalesStages. Assumes an implicit 'User' entity schema for Firebase authenticated users.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user with administrative privileges."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed for the Sales Vista dashboard, prioritizing authorization independence, clear access patterns, and simplified security rules. It segregates global configuration data from user-specific data to enforce distinct access controls.\n\n**Authorization Independence (CRITICAL):**\n\n1.  **Sales Stages (`/salesStages/{salesStageId}`):** These are global configuration items. Access is based on general authentication (read-only for all authenticated users) or specific administrator roles (for write operations). No `get()` calls are needed in rules as their access doesn't depend on other documents' attributes.\n\n2.  **User Clients (`/users/{userId}/clients/{clientId}`):** Client data is structured under a specific user's path. This implicitly assigns ownership, meaning `request.auth.uid` must match `{userId}` in the path for access. No `get()` calls are needed to determine client ownership, as it's directly from the path.\n\n3.  **Client Deals (`/users/{userId}/clients/{clientId}/deals/{dealId}`):** Deals are nested under their respective clients and users. To ensure strict authorization independence for deals, the `ownerId` (corresponding to the `{userId}` in the path) will be **denormalized and stored directly within each `Deal` document**. This allows security rules for `Deal` documents to verify `resource.data.ownerId == request.auth.uid` without needing to perform a `get()` operation on the parent `Client` document. This also enables atomic operations for deals, such as creating a deal without needing to read the parent client first for authorization.\n\n**QAPs (Rules are not Filters):**\n\n1.  **Sales Stages:** `/salesStages` allows secure `list` operations for all authenticated users, as all documents in this collection share the same read security posture (publicly readable to authenticated users).\n\n2.  **User Clients:** `/users/{userId}/clients` allows secure `list` operations. The rules can enforce `request.auth.uid == userId`, ensuring users can only list their own clients, preventing accidental or malicious access to other users' client lists. Each document in this collection (`/users/{userId}/clients/{clientId}`) also adheres to the same security posture (owned by `userId`).\n\n3.  **Client Deals:** `/users/{userId}/clients/{clientId}/deals` allows secure `list` operations. Similar to clients, the path enforces `request.auth.uid == userId`, ensuring users can only list deals belonging to their specific clients, which they also own. The denormalized `ownerId` field reinforces this, making each `Deal` document inherently aware of its owner for granular authorization checks.\n\n**Structural Segregation:**\n*   Global configuration (`salesStages`) is separated from user-specific business data (`users/{userId}/clients`, `users/{userId}/clients/{clientId}/deals`).\n*   A dedicated `/roles_admin` collection facilitates Database Access Control (DBAC) for managing elevated permissions without relying on custom claims. This allows for simple existence checks in rules for administrative actions (e.g., modifying `salesStages`).\n\nThis design ensures that authorization rules are concise, directly verifiable from the document itself or its path, and avoid costly or complex cross-document lookups."
   }
 }
