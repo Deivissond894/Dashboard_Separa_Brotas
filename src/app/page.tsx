@@ -14,7 +14,8 @@ import {
   query, 
   limit, 
   where, 
-  QueryConstraint
+  QueryConstraint,
+  orderBy
 } from "firebase/firestore"
 import { 
   Package, 
@@ -65,39 +66,62 @@ export default function DashboardPage() {
     }
   }
 
+  // Consulta para pedidos ativos (KPI)
   const pedidosAtivosQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "pedidosAtivos"))
   }, [db])
 
+  // Consulta para materiais faltantes (KPI)
   const materiaisNaoEncontradosQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "materiaisNaoEncontrados"))
   }, [db])
   
+  // Consulta principal do rastreador com todos os filtros aplicados
   const trackerQuery = useMemoFirebase(() => {
     if (!db) return null
     const constraints: QueryConstraint[] = []
     
+    // Filtro por Operador
     if (filters.operator !== "all") {
       constraints.push(where("operador", "==", filters.operator))
     }
     
+    // Filtro por Número do Pedido (Campo "Pedido" com P maiúsculo)
     if (filters.orderNumber) {
       constraints.push(where("Pedido", "==", filters.orderNumber))
+    }
+
+    // Filtro por Status (Campo "tipo")
+    if (filters.status !== "all") {
+      constraints.push(where("tipo", "==", filters.status))
+    }
+
+    // Filtro por Data Inicial
+    if (filters.startDate) {
+      const start = new Date(filters.startDate).getTime()
+      constraints.push(where("data", ">=", start))
+    }
+
+    // Filtro por Data Final
+    if (filters.endDate) {
+      const end = new Date(filters.endDate + "T23:59:59").getTime()
+      constraints.push(where("data", "<=", end))
     }
 
     return query(
       collection(db, "relatorioPedidos"), 
       ...constraints,
-      limit(50)
+      limit(100)
     )
-  }, [db, filters.operator, filters.orderNumber])
+  }, [db, filters.operator, filters.orderNumber, filters.status, filters.startDate, filters.endDate])
 
   const { data: pedidosAtivos, isLoading: loadingAtivos } = useCollection(pedidosAtivosQuery)
   const { data: trackerData, isLoading: loadingTracker } = useCollection(trackerQuery)
   const { data: materiaisNaoEncontrados, isLoading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
 
+  // O total de pedidos agora reflete o que foi retornado pela query filtrada
   const totalPedidosCount = trackerData?.length || 0
   const pedidosAtivosCount = pedidosAtivos?.length || 0
   const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0
@@ -111,8 +135,8 @@ export default function DashboardPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Painel Refrigera</h1>
-                <p className="text-muted-foreground text-xs font-bold tracking-widest opacity-50 uppercase">
-                  Conectado: {firebaseConfig.projectId}
+                <p className="text-muted-foreground text-[10px] font-bold tracking-widest opacity-50 uppercase">
+                  Conectado ao Banco: <span className="text-primary">{firebaseConfig.projectId}</span>
                 </p>
               </div>
             </div>
@@ -124,7 +148,7 @@ export default function DashboardPage() {
             <KPICard 
               title="Total de pedidos" 
               value={loadingTracker ? <Loader2 className="animate-spin h-6 w-6" /> : totalPedidosCount} 
-              subtitle="Nesta visão"
+              subtitle={filters.orderNumber || filters.operator !== 'all' ? "Filtrado" : "Total geral"}
               icon={<Package className="w-5 h-5" />}
             />
             <KPICard 
@@ -208,8 +232,12 @@ export default function DashboardPage() {
                     ))}
                     {!loadingTracker && trackerData?.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-muted-foreground">
-                          Nenhum pedido encontrado na coleção 'relatorioPedidos'.
+                        <td colSpan={4} className="py-12 text-center text-muted-foreground">
+                          <div className="flex flex-col items-center gap-2">
+                            <Search className="h-8 w-8 opacity-20" />
+                            <p className="text-sm">Nenhum pedido encontrado com os filtros atuais.</p>
+                            <p className="text-[10px] uppercase tracking-widest opacity-50">Coleção: relatorioPedidos</p>
+                          </div>
                         </td>
                       </tr>
                     )}
