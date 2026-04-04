@@ -1,6 +1,17 @@
 
 {
   "entities": {
+    "EventoBipe": {
+      "title": "Evento de Bipe",
+      "description": "Registro de bipe de mercadoria capturado pelo sistema.",
+      "type": "object",
+      "properties": {
+        "codigo": { "type": "string", "description": "Número do pedido" },
+        "origem": { "type": "string", "description": "Origem ou setor do bipe" },
+        "status": { "type": "string", "description": "Status do processamento" },
+        "timestamp": { "type": "number", "description": "Data e hora em formato epoch" }
+      }
+    },
     "PedidoAtivo": {
       "title": "Pedido Ativo",
       "description": "Representa um pedido que está sendo processado no momento.",
@@ -48,6 +59,10 @@
     "providers": ["google.com"]
   },
   "firestore": {
+    "/eventosBipes/{id}": {
+      "schema": "EventoBipe",
+      "description": "Coleção principal de eventos de bipe em tempo real."
+    },
     "/pedidosAtivos/{id}": {
       "schema": "PedidoAtivo",
       "description": "Coleção de pedidos em processamento."
@@ -63,10 +78,6 @@
     "/materiaisNaoEncontrados/{id}": {
       "schema": "MaterialNaoEncontrado",
       "description": "Registros de falhas na localização de materiais."
-    },
-    "/relatorioPedidos/{id}": {
-      "schema": "PedidoConfirmado",
-      "description": "Histórico geral de pedidos para relatórios."
     }
   }
 }

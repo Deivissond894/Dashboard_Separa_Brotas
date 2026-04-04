@@ -15,7 +15,8 @@ import {
   limit, 
   where, 
   QueryConstraint, 
-  Timestamp
+  Timestamp,
+  orderBy
 } from "firebase/firestore"
 import { 
   Package, 
@@ -38,23 +39,28 @@ export default function DashboardPage() {
     status: "all"
   })
 
-  // Função para formatar a data vinda do Firebase (aceita String, Date ou Timestamp)
-  const formatTableDate = (dataHora: any) => {
-    if (!dataHora) return <span className="italic text-muted-foreground/40">Data não informada</span>
+  // Função para formatar a data vinda do Firebase (aceita String, Date, Timestamp ou Number)
+  const formatTableDate = (val: any) => {
+    if (val === undefined || val === null) return <span className="italic text-muted-foreground/40">Data não informada</span>
 
     try {
       // Caso seja o formato nativo do Firebase (Timestamp)
-      if (dataHora instanceof Timestamp) {
-        return dataHora.toDate().toLocaleString('pt-BR')
+      if (val instanceof Timestamp) {
+        return val.toDate().toLocaleString('pt-BR')
       }
       
+      // Caso seja um número (epoch em milissegundos como no print)
+      if (typeof val === 'number') {
+        return new Date(val).toLocaleString('pt-BR')
+      }
+
       // Caso seja um objeto com segundos (formato JSON do Firestore)
-      if (dataHora && typeof dataHora === 'object' && 'seconds' in dataHora) {
-        return new Date(dataHora.seconds * 1000).toLocaleString('pt-BR')
+      if (val && typeof val === 'object' && 'seconds' in val) {
+        return new Date(val.seconds * 1000).toLocaleString('pt-BR')
       }
 
       // Caso seja uma string ISO
-      const date = new Date(dataHora)
+      const date = new Date(val)
       if (!isNaN(date.getTime())) {
         return date.toLocaleString('pt-BR')
       }
@@ -69,24 +75,18 @@ export default function DashboardPage() {
   const getQueryConstraints = (baseConstraints: QueryConstraint[] = []) => {
     const constraints = [...baseConstraints]
     
+    // Ajustado para usar 'origem' como operador se necessário, ou filtrar por 'operador' se existir
     if (filters.operator !== "all") {
-      constraints.push(where("operador", "==", filters.operator))
+      constraints.push(where("origem", "==", filters.operator))
     }
     
     if (filters.status !== "all") {
       constraints.push(where("status", "==", filters.status))
     }
 
-    if (filters.startDate) {
-      constraints.push(where("dataHora", ">=", filters.startDate))
-    }
-
-    if (filters.endDate) {
-      constraints.push(where("dataHora", "<=", filters.endDate + "T23:59:59"))
-    }
-
+    // Se houver número do pedido, priorizamos a busca por 'codigo'
     if (filters.orderNumber) {
-      constraints.push(where("id", "==", filters.orderNumber))
+      constraints.push(where("codigo", "==", filters.orderNumber))
     }
 
     return constraints
@@ -95,32 +95,36 @@ export default function DashboardPage() {
   // Queries Memorizadas
   const pedidosAtivosQuery = useMemo(() => {
     if (!db) return null
-    const constraints = getQueryConstraints([])
-    return query(collection(db, "pedidosAtivos"), ...constraints)
-  }, [db, filters])
+    return query(collection(db, "pedidosAtivos"))
+  }, [db])
 
   const pedidosConfirmadosQuery = useMemo(() => {
     if (!db) return null
-    const constraints = getQueryConstraints([])
-    return query(collection(db, "pedidosConfirmados"), ...constraints)
-  }, [db, filters])
+    return query(collection(db, "pedidosConfirmados"))
+  }, [db])
 
   const materiaisNaoEncontradosQuery = useMemo(() => {
     if (!db) return null
-    const constraints = getQueryConstraints([])
-    return query(collection(db, "materiaisNaoEncontrados"), ...constraints)
-  }, [db, filters])
+    return query(collection(db, "materiaisNaoEncontrados"))
+  }, [db])
   
-  const relatorioPedidosQuery = useMemo(() => {
+  // Rastreamento usando a coleção eventosBipes conforme solicitado
+  const trackerQuery = useMemo(() => {
     if (!db) return null
     const constraints = getQueryConstraints([])
-    return query(collection(db, "relatorioPedidos"), ...constraints, limit(50))
+    // Ordenamos pelo timestamp para mostrar os mais recentes primeiro
+    return query(
+      collection(db, "eventosBipes"), 
+      ...constraints, 
+      orderBy("timestamp", "desc"),
+      limit(50)
+    )
   }, [db, filters])
 
   // Hooks de dados
   const { data: pedidosAtivos, loading: loadingAtivos } = useCollection(pedidosAtivosQuery)
   const { data: pedidosConfirmados, loading: loadingConfirmados } = useCollection(pedidosConfirmadosQuery)
-  const { data: relatorioPedidos, loading: loadingRelatorio } = useCollection(relatorioPedidosQuery)
+  const { data: trackerData, loading: loadingTracker } = useCollection(trackerQuery)
   const { data: materiaisNaoEncontrados, loading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
 
   // Contagens
@@ -136,7 +140,7 @@ export default function DashboardPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
-                <p className="text-muted-foreground text-sm">Gerencie pedidos e monitore o desempenho da equipe em tempo real.</p>
+                <p className="text-muted-foreground text-sm">Monitoramento de bipes e desempenho em tempo real (Coleção: eventosBipes).</p>
               </div>
             </div>
             <DashboardFilters filters={filters} onFilterChange={setFilters} />
@@ -177,12 +181,12 @@ export default function DashboardPage() {
           <Card className="shadow-xl border border-white/10">
             <div className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Pedidos</h3>
+                <h3 className="text-xl font-bold text-white uppercase tracking-tight">Rastreador de Bipes</h3>
                 <div className="flex items-center gap-2 max-w-sm w-full">
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
-                      placeholder="Buscar ID exato..." 
+                      placeholder="Buscar código exato..." 
                       className="pl-9 bg-white/5 border-white/10 h-10 text-xs"
                       value={filters.orderNumber}
                       onChange={(e) => setFilters(prev => ({ ...prev, orderNumber: e.target.value }))}
@@ -197,25 +201,25 @@ export default function DashboardPage() {
                 <table className="w-full text-left min-w-[600px]">
                   <thead>
                     <tr className="border-b border-border text-muted-foreground text-[10px] uppercase tracking-wider">
-                      <th className="pb-4 font-semibold">PEDIDO</th>
-                      <th className="pb-4 font-semibold">OPERADOR</th>
+                      <th className="pb-4 font-semibold">PEDIDO (CÓDIGO)</th>
+                      <th className="pb-4 font-semibold">ORIGEM</th>
                       <th className="pb-4 font-semibold">DATA E HORA</th>
                       <th className="pb-4 font-semibold text-right">STATUS</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {loadingRelatorio ? (
+                    {loadingTracker ? (
                       <tr>
                         <td colSpan={4} className="py-8 text-center">
                           <Loader2 className="animate-spin h-8 w-8 mx-auto text-primary" />
                         </td>
                       </tr>
-                    ) : relatorioPedidos?.map((order: any, idx) => (
+                    ) : trackerData?.map((order: any, idx) => (
                       <tr key={order.id || idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
-                        <td className="py-4 font-bold text-sm text-primary">{order.id || "N/A"}</td>
-                        <td className="py-4 text-sm font-medium text-white">{order.operador || "S/O"}</td>
+                        <td className="py-4 font-bold text-sm text-primary">{order.codigo || order.id || "N/A"}</td>
+                        <td className="py-4 text-sm font-medium text-white">{order.origem || "S/O"}</td>
                         <td className="py-4 text-sm text-muted-foreground">
-                          {formatTableDate(order.dataHora)}
+                          {formatTableDate(order.timestamp)}
                         </td>
                         <td className="py-4 text-right">
                           <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 text-muted-foreground uppercase tracking-widest">
@@ -224,9 +228,9 @@ export default function DashboardPage() {
                         </td>
                       </tr>
                     ))}
-                    {!loadingRelatorio && relatorioPedidos?.length === 0 && (
+                    {!loadingTracker && trackerData?.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado.</td>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum bipe encontrado nesta coleção.</td>
                       </tr>
                     )}
                   </tbody>
