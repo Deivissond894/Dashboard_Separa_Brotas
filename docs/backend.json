@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Pedido": {
@@ -6,12 +7,12 @@
       "description": "Representa um pedido processado no sistema de logística.",
       "properties": {
         "id": { "type": "string" },
-        "pedido": { "type": "string", "description": "Número do pedido" },
+        "Pedido": { "type": "string", "description": "Número do pedido (String)" },
         "operador": { "type": "string", "description": "Nome do operador responsável" },
         "data": { "type": "number", "description": "Timestamp numérico da operação" },
         "tipo": { "type": "string", "description": "Tipo de operação ou status" }
       },
-      "required": ["pedido", "operador"]
+      "required": ["Pedido", "operador"]
     },
     "RankingItem": {
       "title": "Ranking de Operador",

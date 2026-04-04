@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -24,11 +25,11 @@ import {
   XCircle,
   Loader2
 } from "lucide-react"
+import { firebaseConfig } from "@/firebase/config"
 
 export default function DashboardPage() {
   const db = useFirestore()
 
-  // Estado centralizado dos filtros
   const [filters, setFilters] = useState({
     startDate: "",
     endDate: "",
@@ -37,7 +38,6 @@ export default function DashboardPage() {
     status: "all"
   })
 
-  // Função para formatar a data (Timestamp, Number ou ISO String)
   const formatTableDate = (val: any) => {
     if (val === undefined || val === null) return <span className="italic text-muted-foreground/40">--</span>
 
@@ -66,7 +66,6 @@ export default function DashboardPage() {
     }
   }
 
-  // Função auxiliar para construir constraints de query
   const getQueryConstraints = () => {
     const constraints: QueryConstraint[] = []
     
@@ -74,15 +73,14 @@ export default function DashboardPage() {
       constraints.push(where("operador", "==", filters.operator))
     }
     
-    // Filtro pelo campo exato: "Pedido"
     if (filters.orderNumber) {
+      // Priorizando o campo "Pedido" com P maiúsculo conforme solicitado
       constraints.push(where("Pedido", "==", filters.orderNumber))
     }
     
     return constraints
   }
 
-  // Queries Memorizadas
   const pedidosAtivosQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "pedidosAtivos"))
@@ -103,12 +101,10 @@ export default function DashboardPage() {
     )
   }, [db, filters.operator, filters.orderNumber])
 
-  // Hooks de dados
   const { data: pedidosAtivos, isLoading: loadingAtivos } = useCollection(pedidosAtivosQuery)
   const { data: trackerData, isLoading: loadingTracker } = useCollection(trackerQuery)
   const { data: materiaisNaoEncontrados, isLoading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
 
-  // Contagens dinâmicas
   const totalPedidosCount = trackerData?.length || 0
   const pedidosAtivosCount = pedidosAtivos?.length || 0
   const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0
@@ -120,8 +116,10 @@ export default function DashboardPage() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-col gap-1">
-                <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
-                <p className="text-muted-foreground text-sm">Monitoramento em tempo real - Projeto: {firebaseConfig.projectId}</p>
+                <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Painel Refrigera</h1>
+                <p className="text-muted-foreground text-sm uppercase font-bold tracking-widest opacity-50">
+                  ID: {firebaseConfig.projectId}
+                </p>
               </div>
             </div>
             <DashboardFilters filters={filters} onFilterChange={setFilters} />
@@ -196,7 +194,9 @@ export default function DashboardPage() {
                       </tr>
                     ) : trackerData?.map((order: any, idx) => (
                       <tr key={order.id || idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
-                        <td className="py-4 font-bold text-sm text-primary">{order.Pedido || order.pedido || "N/A"}</td>
+                        <td className="py-4 font-bold text-sm text-primary">
+                          {order.Pedido || order.pedido || "N/A"}
+                        </td>
                         <td className="py-4 text-sm font-medium text-white">{order.operador || "S/O"}</td>
                         <td className="py-4 text-sm text-muted-foreground">
                           {formatTableDate(order.data || order.dataHora)}
@@ -210,7 +210,7 @@ export default function DashboardPage() {
                     ))}
                     {!loadingTracker && trackerData?.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado no novo banco.</td>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado no banco.</td>
                       </tr>
                     )}
                   </tbody>
@@ -223,4 +223,3 @@ export default function DashboardPage() {
     </div>
   )
 }
-import { firebaseConfig } from "@/firebase/config"
