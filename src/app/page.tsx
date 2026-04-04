@@ -1,7 +1,6 @@
-
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState } from "react"
 import { KPICard } from "@/components/dashboard/kpi-card"
 import { SalesRanking } from "@/components/dashboard/sales-ranking"
 import { DashboardFilters } from "@/components/dashboard/filters"
@@ -38,9 +37,9 @@ export default function DashboardPage() {
     status: "all"
   })
 
-  // Função para formatar a data vinda do Firebase (Timestamp, Number ou ISO String)
+  // Função para formatar a data (Timestamp, Number ou ISO String)
   const formatTableDate = (val: any) => {
-    if (val === undefined || val === null) return <span className="italic text-muted-foreground/40">Data não informada</span>
+    if (val === undefined || val === null) return <span className="italic text-muted-foreground/40">--</span>
 
     try {
       if (val instanceof Timestamp) {
@@ -48,7 +47,6 @@ export default function DashboardPage() {
       }
       
       if (typeof val === 'number') {
-        // Se for um timestamp unix em segundos (comum em sistemas legados)
         const date = val < 10000000000 ? new Date(val * 1000) : new Date(val)
         return date.toLocaleString('pt-BR')
       }
@@ -62,22 +60,21 @@ export default function DashboardPage() {
         return date.toLocaleString('pt-BR')
       }
 
-      return <span className="text-destructive/60">Formato inválido</span>
+      return val.toString()
     } catch (e) {
-      return <span className="text-destructive/60">Erro ao ler data</span>
+      return "--"
     }
   }
 
-  // Função auxiliar para construir constraints de query baseadas nos filtros
+  // Função auxiliar para construir constraints de query
   const getQueryConstraints = () => {
     const constraints: QueryConstraint[] = []
     
-    // Filtro por operador (Campo: operador)
     if (filters.operator !== "all") {
       constraints.push(where("operador", "==", filters.operator))
     }
     
-    // Filtro por número do pedido (Campo: Pedido - conforme solicitado)
+    // Filtro pelo campo exato: "Pedido"
     if (filters.orderNumber) {
       constraints.push(where("Pedido", "==", filters.orderNumber))
     }
@@ -85,7 +82,7 @@ export default function DashboardPage() {
     return constraints
   }
 
-  // Queries Memorizadas com useMemoFirebase (Obrigatório para evitar erros de renderização)
+  // Queries Memorizadas
   const pedidosAtivosQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "pedidosAtivos"))
@@ -124,7 +121,7 @@ export default function DashboardPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Visão Operacional</h1>
-                <p className="text-muted-foreground text-sm">Monitoramento em tempo real do novo banco de dados.</p>
+                <p className="text-muted-foreground text-sm">Monitoramento em tempo real - Projeto: {firebaseConfig.projectId}</p>
               </div>
             </div>
             <DashboardFilters filters={filters} onFilterChange={setFilters} />
@@ -213,7 +210,7 @@ export default function DashboardPage() {
                     ))}
                     {!loadingTracker && trackerData?.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado.</td>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado no novo banco.</td>
                       </tr>
                     )}
                   </tbody>
@@ -226,3 +223,4 @@ export default function DashboardPage() {
     </div>
   )
 }
+import { firebaseConfig } from "@/firebase/config"
