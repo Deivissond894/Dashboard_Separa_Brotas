@@ -15,7 +15,7 @@ import {
   limit, 
   where, 
   QueryConstraint, 
-  Timestamp
+  orderBy
 } from "firebase/firestore"
 import { 
   Package, 
@@ -38,23 +38,28 @@ export default function DashboardPage() {
     status: "all"
   })
 
+  // Função robusta para formatar datas vindas do Firestore (Timestamp ou Number)
   const formatTableDate = (val: any) => {
     if (val === undefined || val === null) return <span className="italic text-muted-foreground/40">--</span>
 
     try {
-      if (val instanceof Timestamp) {
+      // Caso seja um Timestamp do Firestore
+      if (val && typeof val === 'object' && 'toDate' in val && typeof val.toDate === 'function') {
         return val.toDate().toLocaleString('pt-BR')
       }
       
+      // Caso seja um objeto { seconds, nanoseconds }
+      if (val && typeof val === 'object' && 'seconds' in val) {
+        return new Date(val.seconds * 1000).toLocaleString('pt-BR')
+      }
+
+      // Caso seja um número (Unix timestamp em segundos ou ms)
       if (typeof val === 'number') {
         const date = val < 10000000000 ? new Date(val * 1000) : new Date(val)
         return date.toLocaleString('pt-BR')
       }
 
-      if (val && typeof val === 'object' && 'seconds' in val) {
-        return new Date(val.seconds * 1000).toLocaleString('pt-BR')
-      }
-
+      // Fallback para string de data
       const date = new Date(val)
       if (!isNaN(date.getTime())) {
         return date.toLocaleString('pt-BR')
@@ -66,6 +71,7 @@ export default function DashboardPage() {
     }
   }
 
+  // Define as restrições da consulta baseada nos filtros
   const getQueryConstraints = () => {
     const constraints: QueryConstraint[] = []
     
@@ -74,13 +80,17 @@ export default function DashboardPage() {
     }
     
     if (filters.orderNumber) {
-      // Priorizando o campo "Pedido" com P maiúsculo conforme solicitado
+      // Busca exata pelo campo "Pedido" (String)
       constraints.push(where("Pedido", "==", filters.orderNumber))
     }
+
+    // Ordenação por data (se houver o campo no banco)
+    // constraints.push(orderBy("data", "desc"))
     
     return constraints
   }
 
+  // Consultas Memoizadas para evitar loops e otimizar performance
   const pedidosAtivosQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "pedidosAtivos"))
@@ -97,14 +107,16 @@ export default function DashboardPage() {
     return query(
       collection(db, "relatorioPedidos"), 
       ...constraints,
-      limit(100)
+      limit(50)
     )
   }, [db, filters.operator, filters.orderNumber])
 
+  // Hooks de dados em tempo real
   const { data: pedidosAtivos, isLoading: loadingAtivos } = useCollection(pedidosAtivosQuery)
   const { data: trackerData, isLoading: loadingTracker } = useCollection(trackerQuery)
   const { data: materiaisNaoEncontrados, isLoading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
 
+  // Cálculos de KPIs
   const totalPedidosCount = trackerData?.length || 0
   const pedidosAtivosCount = pedidosAtivos?.length || 0
   const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0
@@ -113,18 +125,20 @@ export default function DashboardPage() {
     <div className="flex min-h-screen bg-background w-full text-foreground">
       <main className="flex-1 flex flex-col w-full">
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
+          {/* Header e ID do Projeto */}
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Painel Refrigera</h1>
-                <p className="text-muted-foreground text-sm uppercase font-bold tracking-widest opacity-50">
-                  ID: {firebaseConfig.projectId}
+                <p className="text-muted-foreground text-xs font-bold tracking-widest opacity-50 uppercase">
+                  Conectado: {firebaseConfig.projectId}
                 </p>
               </div>
             </div>
             <DashboardFilters filters={filters} onFilterChange={setFilters} />
           </div>
 
+          {/* Cards de KPIs */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <KPICard 
               title="Total de pedidos" 
@@ -140,8 +154,8 @@ export default function DashboardPage() {
             />
             <KPICard 
               title="Tempo médio" 
-              value="42 min" 
-              subtitle="Geral da equipe"
+              value="--" 
+              subtitle="Aguardando dados"
               icon={<Clock className="w-5 h-5" />}
             />
             <KPICard 
@@ -152,10 +166,12 @@ export default function DashboardPage() {
             />
           </div>
 
+          {/* Ranking de Operadores */}
           <div className="w-full">
             <SalesRanking />
           </div>
 
+          {/* Tabela de Rastreio */}
           <Card className="shadow-xl border border-white/10">
             <div className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -164,17 +180,18 @@ export default function DashboardPage() {
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
-                      placeholder="Buscar número do pedido..." 
+                      placeholder="Número do pedido (Ex: 1234)..." 
                       className="pl-9 bg-white/5 border-white/10 h-10 text-xs"
                       value={filters.orderNumber}
                       onChange={(e) => setFilters(prev => ({ ...prev, orderNumber: e.target.value }))}
                     />
                   </div>
                   <Button className="bg-secondary hover:bg-secondary/80 text-white font-black text-[10px] uppercase tracking-widest h-10 px-6">
-                    Procurar
+                    Buscar
                   </Button>
                 </div>
               </div>
+              
               <div className="relative z-10 overflow-x-auto">
                 <table className="w-full text-left min-w-[600px]">
                   <thead>
@@ -195,11 +212,11 @@ export default function DashboardPage() {
                     ) : trackerData?.map((order: any, idx) => (
                       <tr key={order.id || idx} className="group hover:bg-white/5 transition-colors cursor-pointer">
                         <td className="py-4 font-bold text-sm text-primary">
-                          {order.Pedido || order.pedido || "N/A"}
+                          {order.Pedido || "--"}
                         </td>
                         <td className="py-4 text-sm font-medium text-white">{order.operador || "S/O"}</td>
                         <td className="py-4 text-sm text-muted-foreground">
-                          {formatTableDate(order.data || order.dataHora)}
+                          {formatTableDate(order.data)}
                         </td>
                         <td className="py-4 text-right">
                           <span className="text-[10px] font-bold px-2 py-1 rounded bg-white/5 text-muted-foreground uppercase tracking-widest">
@@ -210,7 +227,9 @@ export default function DashboardPage() {
                     ))}
                     {!loadingTracker && trackerData?.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum pedido encontrado no banco.</td>
+                        <td colSpan={4} className="py-8 text-center text-muted-foreground">
+                          Nenhum pedido encontrado na coleção 'relatorioPedidos'.
+                        </td>
                       </tr>
                     )}
                   </tbody>
