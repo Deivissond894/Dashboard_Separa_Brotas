@@ -1,6 +1,17 @@
 
 {
   "entities": {
+    "RelatorioPedido": {
+      "title": "Relatório de Pedido",
+      "description": "Dados principais de um pedido no relatório geral.",
+      "type": "object",
+      "properties": {
+        "pedido": { "type": "string", "description": "Número do pedido" },
+        "operador": { "type": "string", "description": "Nome do operador responsável" },
+        "data": { "type": "number", "description": "Timestamp epoch do pedido" },
+        "tipo": { "type": "string", "description": "Tipo do processo (ex: n1)" }
+      }
+    },
     "EventoBipe": {
       "title": "Evento de Bipe",
       "description": "Registro de bipe de mercadoria capturado pelo sistema.",
@@ -23,17 +34,6 @@
         "status": { "type": "string" }
       }
     },
-    "PedidoConfirmado": {
-      "title": "Pedido Confirmado",
-      "description": "Representa um pedido que já foi concluído.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "operador": { "type": "string" },
-        "dataHora": { "type": "string", "format": "date-time" },
-        "status": { "type": "string" }
-      }
-    },
     "RankingOperador": {
       "title": "Ranking de Operador",
       "description": "Dados de desempenho de um operador.",
@@ -43,41 +43,27 @@
         "value": { "type": "string" },
         "rank": { "type": "number" }
       }
-    },
-    "MaterialNaoEncontrado": {
-      "title": "Material Não Encontrado",
-      "description": "Registro de materiais que não foram encontrados durante a separação.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "operador": { "type": "string" },
-        "status": { "type": "string" }
-      }
     }
   },
   "auth": {
     "providers": ["google.com"]
   },
   "firestore": {
+    "/relatorioPedidos/{id}": {
+      "schema": "RelatorioPedido",
+      "description": "Coleção principal de relatórios de pedidos."
+    },
     "/eventosBipes/{id}": {
       "schema": "EventoBipe",
-      "description": "Coleção principal de eventos de bipe em tempo real."
+      "description": "Coleção de eventos de bipe em tempo real."
     },
     "/pedidosAtivos/{id}": {
       "schema": "PedidoAtivo",
       "description": "Coleção de pedidos em processamento."
     },
-    "/pedidosConfirmados/{id}": {
-      "schema": "PedidoConfirmado",
-      "description": "Coleção de pedidos concluídos."
-    },
     "/ranking/{id}": {
       "schema": "RankingOperador",
       "description": "Estatísticas de desempenho dos operadores."
-    },
-    "/materiaisNaoEncontrados/{id}": {
-      "schema": "MaterialNaoEncontrado",
-      "description": "Registros de falhas na localização de materiais."
     }
   }
 }
