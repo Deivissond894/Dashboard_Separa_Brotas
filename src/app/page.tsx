@@ -14,8 +14,7 @@ import {
   query, 
   limit, 
   where, 
-  QueryConstraint, 
-  orderBy
+  QueryConstraint
 } from "firebase/firestore"
 import { 
   Package, 
@@ -38,28 +37,23 @@ export default function DashboardPage() {
     status: "all"
   })
 
-  // Função robusta para formatar datas vindas do Firestore (Timestamp ou Number)
   const formatTableDate = (val: any) => {
     if (val === undefined || val === null) return <span className="italic text-muted-foreground/40">--</span>
 
     try {
-      // Caso seja um Timestamp do Firestore
       if (val && typeof val === 'object' && 'toDate' in val && typeof val.toDate === 'function') {
         return val.toDate().toLocaleString('pt-BR')
       }
       
-      // Caso seja um objeto { seconds, nanoseconds }
       if (val && typeof val === 'object' && 'seconds' in val) {
         return new Date(val.seconds * 1000).toLocaleString('pt-BR')
       }
 
-      // Caso seja um número (Unix timestamp em segundos ou ms)
       if (typeof val === 'number') {
         const date = val < 10000000000 ? new Date(val * 1000) : new Date(val)
         return date.toLocaleString('pt-BR')
       }
 
-      // Fallback para string de data
       const date = new Date(val)
       if (!isNaN(date.getTime())) {
         return date.toLocaleString('pt-BR')
@@ -71,26 +65,6 @@ export default function DashboardPage() {
     }
   }
 
-  // Define as restrições da consulta baseada nos filtros
-  const getQueryConstraints = () => {
-    const constraints: QueryConstraint[] = []
-    
-    if (filters.operator !== "all") {
-      constraints.push(where("operador", "==", filters.operator))
-    }
-    
-    if (filters.orderNumber) {
-      // Busca exata pelo campo "Pedido" (String)
-      constraints.push(where("Pedido", "==", filters.orderNumber))
-    }
-
-    // Ordenação por data (se houver o campo no banco)
-    // constraints.push(orderBy("data", "desc"))
-    
-    return constraints
-  }
-
-  // Consultas Memoizadas para evitar loops e otimizar performance
   const pedidosAtivosQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(collection(db, "pedidosAtivos"))
@@ -103,7 +77,16 @@ export default function DashboardPage() {
   
   const trackerQuery = useMemoFirebase(() => {
     if (!db) return null
-    const constraints = getQueryConstraints()
+    const constraints: QueryConstraint[] = []
+    
+    if (filters.operator !== "all") {
+      constraints.push(where("operador", "==", filters.operator))
+    }
+    
+    if (filters.orderNumber) {
+      constraints.push(where("Pedido", "==", filters.orderNumber))
+    }
+
     return query(
       collection(db, "relatorioPedidos"), 
       ...constraints,
@@ -111,12 +94,10 @@ export default function DashboardPage() {
     )
   }, [db, filters.operator, filters.orderNumber])
 
-  // Hooks de dados em tempo real
   const { data: pedidosAtivos, isLoading: loadingAtivos } = useCollection(pedidosAtivosQuery)
   const { data: trackerData, isLoading: loadingTracker } = useCollection(trackerQuery)
   const { data: materiaisNaoEncontrados, isLoading: loadingMateriais } = useCollection(materiaisNaoEncontradosQuery)
 
-  // Cálculos de KPIs
   const totalPedidosCount = trackerData?.length || 0
   const pedidosAtivosCount = pedidosAtivos?.length || 0
   const materiaisNaoEncontradosCount = materiaisNaoEncontrados?.length || 0

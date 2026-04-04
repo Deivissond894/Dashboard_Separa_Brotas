@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Trophy, Award, Loader2 } from "lucide-react"
+import { Trophy, Award, Loader2, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy } from "firebase/firestore"
@@ -29,7 +29,15 @@ export function SalesRanking() {
   const displaySellers = sellers && sellers.length > 0 ? sellers : []
 
   if (displaySellers.length === 0) {
-    return null; // Não exibe se não houver dados de ranking
+    return (
+      <Card className="bg-card/30 backdrop-blur-md border-white/5 shadow-2xl p-12 flex flex-col items-center justify-center text-center gap-4">
+        <Users className="w-12 h-12 text-muted-foreground/20" />
+        <div className="space-y-1">
+          <h3 className="text-lg font-bold text-white uppercase tracking-tight">Ranking de Operadores</h3>
+          <p className="text-sm text-muted-foreground">Aguardando dados na coleção 'ranking' do Firestore...</p>
+        </div>
+      </Card>
+    )
   }
 
   const topThree = [
