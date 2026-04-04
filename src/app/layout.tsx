@@ -1,11 +1,25 @@
+'use client';
+
 import type {Metadata} from 'next';
 import './globals.css';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseClientProvider, useAuth } from '@/firebase';
+import { useEffect } from 'react';
+import { signInAnonymously } from 'firebase/auth';
 
-export const metadata: Metadata = {
-  title: 'Sales Vista - Professional Sales Dashboard',
-  description: 'Track deals, revenue and pipeline metrics with ease.',
-};
+function AuthInitializer({ children }: { children: React.ReactNode }) {
+  const auth = useAuth();
+
+  useEffect(() => {
+    // Garante que o usuário esteja pelo menos logado anonimamente para ler os dados
+    if (auth) {
+      signInAnonymously(auth).catch((err) => {
+        console.error("Erro ao iniciar sessão anônima:", err);
+      });
+    }
+  }, [auth]);
+
+  return <>{children}</>;
+}
 
 export default function RootLayout({
   children,
@@ -21,7 +35,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          {children}
+          <AuthInitializer>
+            {children}
+          </AuthInitializer>
         </FirebaseClientProvider>
       </body>
     </html>
