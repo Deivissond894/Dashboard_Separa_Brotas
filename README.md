@@ -1,46 +1,47 @@
 
-# Dashboard Operacional - Refrigera Brasil
+# 🚀 Dashboard Refrigera Brasil - Guia de Migração Local
 
-Este é um Dashboard profissional desenvolvido com **Next.js 15**, **Tailwind CSS** e **Firebase**, projetado para monitorar pedidos e desempenho da equipe em tempo real.
+Este projeto foi desenvolvido com **Next.js 15**, **Tailwind CSS** e **Firebase**. Siga os passos abaixo para transferir o desenvolvimento para o seu computador usando o VS Code.
 
-## 🚀 Como migrar para o VS Code (Local)
-
-Para levar este projeto para o seu computador e editá-lo no VS Code, siga estes passos:
-
-### 1. Envie as alterações atuais para o GitHub
-No terminal do Firebase Studio, execute:
+## 📥 Passo 1: Enviar as alterações para o GitHub
+Aqui no terminal do Firebase Studio, execute os seguintes comandos:
 ```bash
 git add .
-git commit -m "Preparando para migração local"
+git commit -m "Finalizando preparação para migração local"
 git push origin main
 ```
 
-### 2. No seu computador (VS Code)
-1. Abra o VS Code.
-2. Abra o terminal (Ctrl + ') e clone o repositório:
+## 💻 Passo 2: No seu computador (VS Code)
+
+1. **Clone o Repositório**:
+   Abra o VS Code, abra o terminal (Ctrl + `) e digite:
    ```bash
    git clone https://github.com/Deivissond894/Dashboard_Separa_Brotas.git
    ```
-3. Entre na pasta do projeto:
+
+2. **Entre na Pasta**:
    ```bash
    cd Dashboard_Separa_Brotas
    ```
-4. Instale as dependências:
+
+3. **Instale as Dependências**:
+   Certifique-se de ter o [Node.js](https://nodejs.org/) instalado.
    ```bash
    npm install
    ```
-5. Inicie o servidor de desenvolvimento:
+
+4. **Inicie o Ambiente de Desenvolvimento**:
    ```bash
    npm run dev
    ```
+   O projeto estará rodando em `http://localhost:3000`.
 
-## 🛠️ Tecnologias Utilizadas
-
-- [Next.js](https://nextjs.org/) (App Router)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Firebase](https://firebase.google.com/) (Firestore & Auth)
-- [ShadCN UI](https://ui.shadcn.com/)
-- [Lucide React](https://lucide.dev/) (Ícones)
+## 🛠️ Tecnologias Principais
+- **Framework**: Next.js 15 (App Router)
+- **Estilização**: Tailwind CSS + ShadCN UI
+- **Banco de Dados**: Firebase Firestore
+- **Autenticação**: Firebase Auth (Anonymous Login)
+- **Ícones**: Lucide React
 
 ---
-Desenvolvido com suporte do Firebase Studio AI.
+Desenvolvido com suporte da IA do Firebase Studio.
