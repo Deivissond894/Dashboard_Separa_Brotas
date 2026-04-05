@@ -50,3 +50,5 @@ No terminal abaixo, execute estes comandos para garantir que seu código suba pa
 
 ---
 **Dica:** Se você não quiser usar Git, você pode baixar o projeto como ZIP se a interface do Firebase Studio permitir, mas o Git é a forma recomendada para manter o projeto sincronizado.
+# Dashboard_Separa_Brotas
+# Dashboard_Separa_Brotas
