@@ -1,25 +1,13 @@
-'use client';
 
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import './globals.css';
-import { FirebaseClientProvider, useAuth } from '@/firebase';
-import { useEffect } from 'react';
-import { signInAnonymously } from 'firebase/auth';
+import { FirebaseClientProvider } from '@/firebase';
+import { AuthInitializer } from '@/components/AuthInitializer';
 
-function AuthInitializer({ children }: { children: React.ReactNode }) {
-  const auth = useAuth();
-
-  useEffect(() => {
-    // Garante que o usuário esteja pelo menos logado anonimamente para ler os dados
-    if (auth) {
-      signInAnonymously(auth).catch((err) => {
-        console.error("Erro ao iniciar sessão anônima:", err);
-      });
-    }
-  }, [auth]);
-
-  return <>{children}</>;
-}
+export const metadata: Metadata = {
+  title: 'Dashboard Refrigera Brasil',
+  description: 'Sistema de monitoramento logístico em tempo real.',
+};
 
 export default function RootLayout({
   children,
